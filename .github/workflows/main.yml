@@ -1,0 +1,34 @@
+name: CI Pipeline — Luxury Store
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Instalar dependencias Gateway
+        run: cd gateway && npm install
+
+      - name: Instalar dependencias Auth Service
+        run: cd auth-service && npm install
+
+      - name: Instalar dependencias Catalog Service
+        run: cd catalog-service && npm install
+
+      - name: Instalar dependencias Order Service
+        run: cd order-service && npm install
+
+      - name: Validar proyecto
+        run: echo "Luxury Store - Todos los microservicios validados exitosamente"

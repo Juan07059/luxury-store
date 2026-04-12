@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>LUXURY STORE — Maison de Couture</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --gold:#b8975a;--gl:#d4b483;--gd:#8a6f3e;
+  --black:#080808;--dk:#111;--dk2:#1a1a1a;--mid:#2c2c2c;
+  --white:#fff;--gray:#888;
+  --serif:'Cormorant Garamond',Georgia,serif;
+  --sans:'Montserrat',sans-serif;
+  --tr:.6s cubic-bezier(.25,.46,.45,.94);--tf:.3s ease;
+}
+html{scroll-behavior:smooth;}
+body{font-family:var(--sans);background:var(--black);color:var(--white);overflow-x:hidden;}
+a{text-decoration:none;color:inherit;cursor:pointer;}
+button{cursor:pointer;border:none;background:none;font-family:var(--sans);}
+input,select,textarea{font-family:var(--sans);}
+
+/* PAGE TRANSITION */
+#pt{position:fixed;inset:0;background:var(--black);z-index:9999;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;
+  pointer-events:none;opacity:0;transition:opacity .35s ease;}
+#pt.on{opacity:1;pointer-events:all;}
+#pt-logo{font-family:var(--serif);font-size:2rem;letter-spacing:.5em;
+  color:var(--gold);opacity:0;transform:translateY(10px);transition:all .4s ease .1s;}
+#pt.on #pt-logo{opacity:1;transform:translateY(0);}
+
+/* PRODUCT MODAL */
+#modal-overlay{
+  position:fixed;inset:0;z-index:8000;
+  background:rgba(0,0,0,0);pointer-events:none;
+  transition:background .5s ease;
+  display:flex;align-items:center;justify-content:center;
+}
+#modal-overlay.on{background:rgba(0,0,0,.88);pointer-events:all;}
+#modal-box{
+  background:var(--dk2);max-width:900px;width:95%;max-height:90vh;
+  overflow:auto;display:grid;grid-template-columns:1fr 1fr;
+  transform:translateY(30px) scale(.97);opacity:0;
+  transition:all .5s cubic-bezier(.22,1,.36,1);
+  position:relative;
+}
+#modal-overlay.on #modal-box{transform:translateY(0) scale(1);opacity:1;}
+#modal-img{height:500px;overflow:hidden;background:var(--dk);}
+#modal-img img{width:100%;height:100%;object-fit:cover;transition:transform 6s ease;}
+#modal-overlay.on #modal-img img{transform:scale(1.04);}
+#modal-content{padding:3rem 2.5rem;display:flex;flex-direction:column;justify-content:space-between;}
+#modal-close{
+  position:absolute;top:1.2rem;right:1.2rem;
+  width:34px;height:34px;border:1px solid rgba(184,151,90,.4);
+  color:rgba(255,255,255,.6);font-size:1rem;
+  display:flex;align-items:center;justify-content:center;
+  transition:all var(--tf);z-index:1;
+}
+#modal-close:hover{border-color:var(--gold);color:var(--gold);}
+.m-cat{font-size:.55rem;letter-spacing:.45em;text-transform:uppercase;color:var(--gold);margin-bottom:.5rem;}
+.m-brand{font-size:.65rem;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:.3rem;}
+.m-name{font-family:var(--serif);font-size:1.9rem;font-weight:300;letter-spacing:.05em;color:var(--white);margin-bottom:1.5rem;line-height:1.2;}
+.m-desc{font-size:.8rem;line-height:1.9;color:rgba(255,255,255,.55);margin-bottom:2rem;letter-spacing:.03em;}
+.m-price{font-family:var(--serif);font-size:2rem;color:var(--white);margin-bottom:.5rem;}
+.m-stock{font-size:.58rem;letter-spacing:.25em;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:2rem;}
+.m-stock.low{color:#c0825a;}
+.m-btn{width:100%;padding:1rem;border:1px solid var(--gold);color:var(--gold);
+  font-size:.62rem;letter-spacing:.4em;text-transform:uppercase;font-weight:600;
+  position:relative;overflow:hidden;transition:color .4s ease;}
+.m-btn::before{content:'';position:absolute;inset:0;background:var(--gold);
+  transform:translateX(-101%);transition:transform .4s cubic-bezier(.25,.46,.45,.94);}
+.m-btn:hover::before{transform:translateX(0);}
+.m-btn:hover{color:var(--black);}
+.m-btn span{position:relative;z-index:1;}
+.m-btn:disabled{opacity:.35;cursor:not-allowed;}
+.m-btn:disabled::before{display:none;}
+
+/* LANG SELECTOR */
+#lang-btn{
+  position:fixed;top:50%;right:1.5rem;transform:translateY(-50%);
+  z-index:900;display:flex;flex-direction:column;align-items:center;gap:.3rem;
+}
+.lang-opt{
+  width:34px;height:34px;border-radius:50%;border:1px solid rgba(184,151,90,.3);
+  background:rgba(8,8,8,.85);color:rgba(255,255,255,.5);
+  font-size:.56rem;font-weight:600;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all var(--tf);backdrop-filter:blur(6px);
+}
+.lang-opt:hover,.lang-opt.on{border-color:var(--gold);color:var(--gold);background:rgba(184,151,90,.1);}
+
+/* NAVBAR */
+#nb{position:fixed;top:0;left:0;right:0;z-index:1000;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.3rem 4rem;background:transparent;
+  border-bottom:1px solid transparent;transition:all var(--tr);}
+#nb.s{background:rgba(8,8,8,.96);border-bottom-color:rgba(184,151,90,.2);backdrop-filter:blur(12px);}
+.nb-brand{font-family:var(--serif);font-size:1.35rem;font-weight:300;letter-spacing:.5em;text-transform:uppercase;}
+.nb-brand em{font-style:normal;color:var(--gold);}
+.nb-links{display:flex;align-items:center;gap:2rem;}
+.nb-links a,.nb-links button{font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;
+  color:rgba(255,255,255,.75);transition:color var(--tf);font-weight:400;}
+.nb-links a:hover,.nb-links button:hover{color:var(--gold);}
+.nb-cart{display:flex;align-items:center;gap:.4rem;}
+.cb2{background:var(--gold);color:var(--black);width:16px;height:16px;
+  border-radius:50%;font-size:.55rem;font-weight:700;
+  display:flex;align-items:center;justify-content:center;}
+.nb-gold{border:1px solid var(--gold)!important;color:var(--gold)!important;
+  padding:.4rem 1.3rem!important;}
+.nb-gold:hover{background:var(--gold)!important;color:var(--black)!important;}
+
+/* VIEWS */
+.v{display:none;min-height:100vh;animation:fv .65s ease forwards;}
+.v.on{display:block;}
+@keyframes fv{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+
+/* HERO */
+.hero{position:relative;height:100vh;overflow:hidden;display:flex;align-items:center;}
+.hero-bg{position:absolute;inset:0;background:linear-gradient(135deg,#060606 0%,#120f04 45%,#080808 100%);}
+.hero-ptcls{position:absolute;inset:0;overflow:hidden;}
+.ptcl{position:absolute;width:1.5px;height:1.5px;background:var(--gold);
+  border-radius:50%;animation:fp linear infinite;opacity:0;}
+@keyframes fp{0%{opacity:0;transform:translateY(100vh);}10%{opacity:.5;}90%{opacity:.2;}100%{opacity:0;transform:translateY(-5vh);}}
+.hvl{position:absolute;width:1px;height:100%;
+  background:linear-gradient(to bottom,transparent,rgba(184,151,90,.1),transparent);
+  animation:vla ease-in-out infinite;}
+@keyframes vla{0%,100%{opacity:0;}50%{opacity:1;}}
+.hero-ml{position:absolute;left:0;bottom:0;height:100%;width:42%;display:flex;align-items:flex-end;z-index:3;
+  animation:msl 1.4s cubic-bezier(.22,1,.36,1) .3s both;}
+@keyframes msl{from{opacity:0;transform:translateX(-30px);}to{opacity:1;transform:translateX(0);}}
+.hero-ml img{height:100%;width:100%;object-fit:cover;object-position:top center;
+  mask-image:linear-gradient(to right,rgba(0,0,0,1) 55%,transparent 100%),linear-gradient(to top,rgba(0,0,0,1) 85%,transparent 100%);
+  mask-composite:intersect;
+  -webkit-mask-image:linear-gradient(to right,rgba(0,0,0,1) 55%,transparent 100%),linear-gradient(to top,rgba(0,0,0,1) 85%,transparent 100%);
+  -webkit-mask-composite:source-in;filter:contrast(1.05) brightness(.92);}
+.hero-mr{position:absolute;right:2rem;bottom:0;height:75%;width:22%;display:flex;align-items:flex-end;z-index:3;
+  animation:msr 1.4s cubic-bezier(.22,1,.36,1) .6s both;}
+@keyframes msr{from{opacity:0;transform:translateX(30px);}to{opacity:1;transform:translateX(0);}}
+.hero-mr img{height:100%;width:100%;object-fit:cover;object-position:top center;
+  mask-image:linear-gradient(to left,rgba(0,0,0,1) 60%,transparent 100%),linear-gradient(to top,rgba(0,0,0,1) 80%,transparent 100%);
+  mask-composite:intersect;
+  -webkit-mask-image:linear-gradient(to left,rgba(0,0,0,1) 60%,transparent 100%),linear-gradient(to top,rgba(0,0,0,1) 80%,transparent 100%);
+  -webkit-mask-composite:source-in;filter:contrast(1.08) brightness(.88);}
+.hero-c{position:relative;text-align:center;z-index:5;width:100%;padding:0 2rem;
+  animation:he 1.8s cubic-bezier(.22,1,.36,1) forwards;}
+@keyframes he{0%{opacity:0;transform:translateY(30px);}100%{opacity:1;transform:translateY(0);}}
+.h-eye{font-size:.58rem;letter-spacing:.6em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem;animation:he 1.8s .15s both;}
+.h-t{font-family:var(--serif);font-size:clamp(3.5rem,8vw,7rem);font-weight:300;letter-spacing:.18em;line-height:.88;
+  text-transform:uppercase;color:var(--white);margin-bottom:.6rem;animation:he 1.8s .3s both;text-shadow:0 0 80px rgba(0,0,0,.8);}
+.h-t em{font-style:italic;color:var(--gl);}
+.h-slogan{font-family:var(--serif);font-size:1.05rem;font-weight:300;letter-spacing:.3em;color:rgba(255,255,255,.55);
+  margin-bottom:.4rem;font-style:italic;animation:he 1.8s .45s both;}
+.h-sub{font-size:.58rem;letter-spacing:.45em;text-transform:uppercase;color:var(--gold);margin-bottom:2.5rem;animation:he 1.8s .55s both;}
+.h-btn{display:inline-block;padding:.9rem 3rem;border:1px solid var(--gold);color:var(--white);
+  font-size:.6rem;letter-spacing:.4em;text-transform:uppercase;font-weight:500;
+  position:relative;overflow:hidden;transition:all .5s ease;animation:he 1.8s .7s both;}
+.h-btn::before{content:'';position:absolute;inset:0;background:var(--gold);transform:translateX(-101%);transition:transform .5s cubic-bezier(.25,.46,.45,.94);}
+.h-btn:hover::before{transform:translateX(0);}
+.h-btn:hover{color:var(--black);}
+.h-btn span{position:relative;z-index:1;}
+.hero-sc{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:.4rem;animation:he 2s 1.1s both;z-index:6;}
+.sc-l{width:1px;height:50px;background:linear-gradient(to bottom,transparent,var(--gold));animation:scp 2.2s ease-in-out infinite;}
+@keyframes scp{0%,100%{opacity:.2;}50%{opacity:1;}}
+.sc-t{font-size:.5rem;letter-spacing:.45em;color:var(--gold);text-transform:uppercase;}
+
+/* MARQUEE */
+.mq{background:var(--gold);padding:.7rem 0;overflow:hidden;white-space:nowrap;}
+.mq-inner{display:inline-block;animation:mqa 30s linear infinite;}
+.mq-inner span{font-size:.6rem;letter-spacing:.45em;text-transform:uppercase;color:var(--black);font-weight:700;margin:0 2.5rem;}
+@keyframes mqa{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+
+/* MODEL SPOTLIGHT */
+.model-sp{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:rgba(255,255,255,.04);margin:2px 0;}
+.ms-card{position:relative;height:65vh;overflow:hidden;}
+.ms-card img{width:100%;height:100%;object-fit:cover;object-position:top center;
+  transition:transform .9s cubic-bezier(.25,.46,.45,.94);filter:brightness(.8);}
+.ms-card:hover img{transform:scale(1.04);}
+.ms-ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.75) 0%,transparent 55%);
+  display:flex;flex-direction:column;justify-content:flex-end;padding:2.5rem;}
+.ms-lbl{font-size:.55rem;letter-spacing:.5em;text-transform:uppercase;color:var(--gold);margin-bottom:.5rem;}
+.ms-nm{font-family:var(--serif);font-size:1.8rem;font-weight:300;color:var(--white);}
+.ms-sub{font-size:.7rem;color:rgba(255,255,255,.5);margin-top:.3rem;font-style:italic;}
+
+/* SECTION HEADER */
+.sh{text-align:center;padding:5rem 2rem 3rem;}
+.sh-eye{font-size:.55rem;letter-spacing:.55em;text-transform:uppercase;color:var(--gold);margin-bottom:.8rem;}
+.sh-title{font-family:var(--serif);font-size:clamp(1.8rem,3.5vw,3rem);font-weight:300;color:var(--white);letter-spacing:.1em;}
+.sh-title em{font-style:italic;color:var(--gl);}
+.sh-line{width:50px;height:1px;background:var(--gold);margin:1.3rem auto 0;}
+
+/* CAT GRID */
+.cg{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding-bottom:2px;}
+.cc{position:relative;height:380px;overflow:hidden;cursor:pointer;}
+.cc:first-child{grid-column:span 2;}
+.cc img{width:100%;height:100%;object-fit:cover;transition:transform .85s cubic-bezier(.25,.46,.45,.94);filter:brightness(.68);}
+.cc:hover img{transform:scale(1.07);filter:brightness(.5);}
+.co{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.72) 0%,transparent 60%);
+  display:flex;flex-direction:column;justify-content:flex-end;padding:2rem;}
+.co-l{font-size:.55rem;letter-spacing:.45em;text-transform:uppercase;color:var(--gold);margin-bottom:.35rem;}
+.co-n{font-family:var(--serif);font-size:1.7rem;font-weight:300;color:var(--white);}
+.co-a{display:inline-block;margin-top:.7rem;font-size:.55rem;letter-spacing:.3em;text-transform:uppercase;
+  color:var(--gold);border-bottom:1px solid var(--gold);padding-bottom:2px;
+  opacity:0;transform:translateY(7px);transition:all var(--tr);}
+.cc:hover .co-a{opacity:1;transform:translateY(0);}
+
+/* MAISON */
+.ms-sec{display:grid;grid-template-columns:1fr 1fr;gap:0;min-height:60vh;margin-top:2px;}
+.ms-img{position:relative;overflow:hidden;}
+.ms-img img{width:100%;height:100%;object-fit:cover;filter:brightness(.78);}
+.ms-txt{background:var(--dk2);display:flex;align-items:center;padding:4.5rem;}
+.ms-c .eye{font-size:.55rem;letter-spacing:.5em;text-transform:uppercase;color:var(--gold);margin-bottom:1.5rem;}
+.ms-c h2{font-family:var(--serif);font-size:2.3rem;font-weight:300;letter-spacing:.08em;color:var(--white);margin-bottom:1.3rem;line-height:1.2;}
+.ms-c p{font-size:.8rem;line-height:2;color:rgba(255,255,255,.5);margin-bottom:2.2rem;letter-spacing:.04em;}
+.btn-ol{display:inline-block;padding:.8rem 2.5rem;border:1px solid var(--gold);color:var(--gold);
+  font-size:.6rem;letter-spacing:.35em;text-transform:uppercase;transition:all .4s ease;font-weight:500;}
+.btn-ol:hover{background:var(--gold);color:var(--black);}
+
+/* FOOTER */
+.ft{background:var(--dk);border-top:1px solid rgba(184,151,90,.18);padding:4.5rem 5rem 3rem;}
+.ft-g{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3.5rem;margin-bottom:3.5rem;}
+.ft-brand{font-family:var(--serif);font-size:1.6rem;font-weight:300;letter-spacing:.45em;color:var(--gold);margin-bottom:.9rem;}
+.ft-desc{font-size:.72rem;line-height:1.9;color:rgba(255,255,255,.36);letter-spacing:.04em;}
+.ft-col h4{font-size:.55rem;letter-spacing:.45em;text-transform:uppercase;color:var(--gold);margin-bottom:1.3rem;font-weight:600;}
+.ft-col a,.ft-col span{display:block;font-size:.72rem;color:rgba(255,255,255,.36);margin-bottom:.6rem;letter-spacing:.04em;transition:color var(--tf);}
+.ft-col a:hover,.ft-col span:hover{color:var(--gold);}
+.ft-bot{border-top:1px solid rgba(255,255,255,.07);padding-top:1.8rem;display:flex;justify-content:space-between;align-items:center;}
+.ft-copy{font-size:.62rem;color:rgba(255,255,255,.22);letter-spacing:.1em;}
+.ft-leg{display:flex;gap:1.8rem;}
+.ft-leg a{font-size:.6rem;color:rgba(255,255,255,.22);letter-spacing:.1em;transition:color var(--tf);}
+.ft-leg a:hover{color:var(--gold);}
+
+/* CATALOG */
+#vc{padding-top:85px;}
+.ch{height:30vh;background:linear-gradient(to bottom,var(--dk2),var(--black));
+  display:flex;align-items:center;justify-content:center;flex-direction:column;
+  border-bottom:1px solid rgba(184,151,90,.18);position:relative;overflow:hidden;}
+.ch::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(184,151,90,.07) 0%,transparent 70%);}
+.ch h1{font-family:var(--serif);font-size:3rem;font-weight:300;letter-spacing:.3em;color:var(--white);position:relative;}
+.ch p{font-size:.6rem;letter-spacing:.45em;text-transform:uppercase;color:var(--gold);margin-top:.6rem;position:relative;}
+.cf{display:flex;align-items:center;gap:1.3rem;padding:1.6rem 4rem;border-bottom:1px solid rgba(255,255,255,.05);flex-wrap:wrap;}
+.cf-lbl{font-size:.55rem;letter-spacing:.35em;text-transform:uppercase;color:var(--gold);}
+.cf-btns{display:flex;gap:.65rem;flex-wrap:wrap;}
+.fb{padding:.4rem 1.3rem;border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.45);
+  font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;transition:all var(--tf);background:transparent;}
+.fb:hover,.fb.on{border-color:var(--gold);color:var(--gold);}
+.fs{margin-left:auto;background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,.15);
+  color:var(--white);padding:.5rem .2rem;font-size:.75rem;outline:none;width:185px;transition:border-color var(--tf);}
+.fs::placeholder{color:rgba(255,255,255,.22);}
+.fs:focus{border-bottom-color:var(--gold);}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:1px;background:rgba(255,255,255,.04);padding:1px;}
+.pc{background:var(--dk);overflow:hidden;cursor:pointer;transition:background var(--tf);}
+.pc:hover{background:var(--dk2);}
+.piw{position:relative;height:310px;overflow:hidden;background:var(--dk2);}
+.piw img{width:100%;height:100%;object-fit:cover;transition:transform .85s cubic-bezier(.25,.46,.45,.94);filter:brightness(.9);}
+.pc:hover .piw img{transform:scale(1.07);filter:brightness(.75);}
+/* Click overlay hint */
+.piw-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  opacity:0;transition:opacity var(--tf);background:rgba(0,0,0,.45);}
+.pc:hover .piw-hint{opacity:1;}
+.piw-hint span{font-size:.6rem;letter-spacing:.35em;text-transform:uppercase;color:var(--gold);
+  border:1px solid var(--gold);padding:.5rem 1.2rem;}
+.pbg{position:absolute;top:1rem;left:1rem;background:var(--gold);color:var(--black);
+  font-size:.5rem;letter-spacing:.3em;text-transform:uppercase;padding:.25rem .7rem;font-weight:700;}
+.pi{padding:1.4rem;}
+.pi-br{font-size:.55rem;letter-spacing:.38em;text-transform:uppercase;color:var(--gold);margin-bottom:.4rem;}
+.pi-nm{font-family:var(--serif);font-size:1.1rem;font-weight:300;color:var(--white);margin-bottom:.4rem;letter-spacing:.04em;}
+.pi-ds{font-size:.7rem;color:rgba(255,255,255,.4);line-height:1.7;margin-bottom:1rem;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.pf{display:flex;align-items:center;justify-content:space-between;margin-bottom:.9rem;}
+.p-pr{font-family:var(--serif);font-size:1.25rem;font-weight:300;color:var(--white);}
+.p-st{font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.3);}
+.p-st.low{color:#c0825a;}
+.ba{width:100%;padding:.75rem;border:1px solid var(--gold);color:var(--gold);
+  font-size:.58rem;letter-spacing:.38em;text-transform:uppercase;font-weight:500;
+  position:relative;overflow:hidden;transition:color .4s ease;}
+.ba::before{content:'';position:absolute;inset:0;background:var(--gold);transform:translateX(-101%);transition:transform .4s cubic-bezier(.25,.46,.45,.94);}
+.ba:hover::before{transform:translateX(0);}
+.ba:hover{color:var(--black);}
+.ba span{position:relative;z-index:1;}
+.ba:disabled{opacity:.35;cursor:not-allowed;}
+.ba:disabled::before{display:none;}
+.cl{text-align:center;padding:6rem 2rem;font-family:var(--serif);font-size:1.1rem;color:rgba(255,255,255,.28);letter-spacing:.2em;}
+
+/* AUTH */
+#vl,#vr{padding-top:85px;min-height:100vh;display:flex;align-items:center;justify-content:center;}
+.aw{display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:1050px;min-height:76vh;margin:2rem;}
+.av{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4rem;}
+.av-bg{position:absolute;inset:0;background:linear-gradient(145deg,#0c0c0c,#15100a);}
+.av-glow{position:absolute;width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(184,151,90,.1),transparent);animation:pp 4s ease-in-out infinite;}
+@keyframes pp{0%,100%{transform:scale(1);}50%{transform:scale(1.2);}}
+.av-logo{font-family:var(--serif);font-size:2.2rem;font-weight:300;letter-spacing:.45em;color:var(--gold);position:relative;z-index:1;text-align:center;}
+.av-sub{font-size:.55rem;letter-spacing:.5em;text-transform:uppercase;color:rgba(255,255,255,.28);margin-top:.7rem;position:relative;z-index:1;}
+.af{background:var(--dk);display:flex;flex-direction:column;justify-content:center;padding:4rem;}
+.af h2{font-family:var(--serif);font-size:1.9rem;font-weight:300;letter-spacing:.1em;color:var(--white);margin-bottom:.4rem;}
+.af .sub{font-size:.68rem;color:rgba(255,255,255,.28);letter-spacing:.1em;margin-bottom:2.5rem;}
+.ff{margin-bottom:1.7rem;}
+.ff label{display:block;font-size:.55rem;letter-spacing:.35em;text-transform:uppercase;color:var(--gold);margin-bottom:.6rem;font-weight:500;}
+.ff input,.ff textarea{width:100%;background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,.13);
+  color:var(--white);padding:.7rem 0;font-size:.87rem;outline:none;transition:border-color var(--tf);letter-spacing:.04em;}
+.ff input:focus,.ff textarea:focus{border-bottom-color:var(--gold);}
+.ff input::placeholder,.ff textarea::placeholder{color:rgba(255,255,255,.18);}
+.ff textarea{resize:none;height:85px;}
+.bs{width:100%;padding:.95rem;background:var(--gold);color:var(--black);
+  font-size:.62rem;letter-spacing:.42em;text-transform:uppercase;font-weight:700;transition:background var(--tf);margin-top:.8rem;}
+.bs:hover{background:var(--gl);}
+.bs:disabled{opacity:.52;cursor:not-allowed;}
+.al{text-align:center;margin-top:1.7rem;font-size:.72rem;color:rgba(255,255,255,.28);}
+.al a{color:var(--gold);}
+.me{background:rgba(120,0,0,.15);border:1px solid rgba(200,0,0,.28);color:#ff9090;padding:.7rem .9rem;font-size:.74rem;margin-bottom:1.2rem;}
+.ms2{background:rgba(0,70,35,.15);border:1px solid rgba(0,140,70,.28);color:#80ffb0;padding:.7rem .9rem;font-size:.74rem;margin-bottom:1.2rem;}
+
+/* CART */
+#vca{padding-top:85px;min-height:100vh;}
+.cw{max-width:1120px;margin:0 auto;padding:3.5rem 3rem;}
+.pt{font-family:var(--serif);font-size:2.2rem;font-weight:300;letter-spacing:.2em;color:var(--white);margin-bottom:.4rem;}
+.ps{font-size:.6rem;letter-spacing:.35em;text-transform:uppercase;color:var(--gold);}
+.dg{width:50px;height:1px;background:var(--gold);margin:1.6rem 0;}
+.cl2{display:grid;grid-template-columns:1fr 350px;gap:3rem;margin-top:2rem;}
+.cir{display:grid;grid-template-columns:70px 1fr auto auto;gap:1.2rem;align-items:center;padding:1.2rem 0;border-bottom:1px solid rgba(255,255,255,.05);}
+.cii{width:70px;height:70px;overflow:hidden;background:var(--dk2);}
+.cii img{width:100%;height:100%;object-fit:cover;}
+.ci-br{font-size:.55rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:.22rem;}
+.ci-nm{font-family:var(--serif);font-size:.9rem;color:var(--white);font-weight:300;}
+.ci-pr{font-family:var(--serif);font-size:1rem;color:var(--white);}
+.br2{color:rgba(255,255,255,.2);font-size:.8rem;transition:color var(--tf);padding:.28rem;}
+.br2:hover{color:var(--gold);}
+.csb{background:var(--dk);border:1px solid rgba(184,151,90,.18);padding:2.2rem;height:fit-content;position:sticky;top:105px;}
+.st{font-family:var(--serif);font-size:1.15rem;font-weight:300;letter-spacing:.1em;color:var(--white);margin-bottom:1.7rem;padding-bottom:1.2rem;border-bottom:1px solid rgba(255,255,255,.07);}
+.sr{display:flex;justify-content:space-between;margin-bottom:.8rem;font-size:.74rem;color:rgba(255,255,255,.42);}
+.stt{display:flex;justify-content:space-between;margin-top:1.2rem;padding-top:1.2rem;border-top:1px solid rgba(184,151,90,.28);}
+.stt span:first-child{font-size:.6rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);}
+.stt span:last-child{font-family:var(--serif);font-size:1.35rem;color:var(--white);}
+.bco{width:100%;margin-top:1.7rem;padding:.95rem;background:var(--gold);color:var(--black);
+  font-size:.6rem;letter-spacing:.42em;text-transform:uppercase;font-weight:700;transition:background var(--tf);}
+.bco:hover{background:var(--gl);}
+.bco:disabled{opacity:.48;cursor:not-allowed;}
+.ce{text-align:center;padding:6rem 2rem;}
+.ce p{font-family:var(--serif);font-size:1.3rem;font-weight:300;color:rgba(255,255,255,.25);margin-bottom:2rem;}
+
+/* ORDERS */
+#vo{padding-top:85px;min-height:100vh;}
+.ow{max-width:860px;margin:0 auto;padding:3.5rem 3rem;}
+.oc{border:1px solid rgba(255,255,255,.05);background:var(--dk);margin-bottom:.9rem;transition:border-color var(--tf);}
+.oc:hover{border-color:rgba(184,151,90,.28);}
+.oh{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;border-bottom:1px solid rgba(255,255,255,.05);}
+.oid{font-size:.6rem;letter-spacing:.3em;color:var(--gold);}
+.sb{font-size:.53rem;letter-spacing:.25em;text-transform:uppercase;padding:.25rem .8rem;font-weight:700;}
+.sb.pending{background:rgba(184,151,90,.12);color:var(--gold);}
+.sb.confirmed{background:rgba(0,100,200,.12);color:#70b0f0;}
+.sb.shipped{background:rgba(100,0,200,.12);color:#b070f0;}
+.sb.delivered{background:rgba(0,120,60,.12);color:#70d090;}
+.sb.cancelled{background:rgba(150,0,0,.12);color:#f07070;}
+.ob{padding:1.3rem 1.5rem;display:grid;grid-template-columns:1fr auto;align-items:center;gap:1.4rem;}
+.op{font-family:var(--serif);font-size:.98rem;font-weight:300;color:var(--white);margin-bottom:.25rem;}
+.om{font-size:.68rem;color:rgba(255,255,255,.36);letter-spacing:.04em;}
+.ot{font-family:var(--serif);font-size:1.3rem;color:var(--white);}
+
+/* LEGAL / SERVICE */
+#vlg,#vsr{padding-top:85px;min-height:100vh;}
+.lw,.sw{max-width:860px;margin:0 auto;padding:4rem 3rem;}
+.lnav{display:flex;gap:0;margin-bottom:3rem;border:1px solid rgba(184,151,90,.18);}
+.lt{flex:1;padding:.85rem;text-align:center;font-size:.55rem;letter-spacing:.3em;text-transform:uppercase;
+  color:rgba(255,255,255,.32);cursor:pointer;transition:all var(--tf);border-right:1px solid rgba(184,151,90,.18);}
+.lt:last-child{border-right:none;}
+.lt:hover,.lt.on{background:rgba(184,151,90,.08);color:var(--gold);}
+.ls{display:none;}
+.ls.on{display:block;animation:fv .5s ease;}
+.lh1{font-family:var(--serif);font-size:1.8rem;font-weight:300;letter-spacing:.15em;color:var(--white);margin-bottom:.4rem;}
+.lh2{font-family:var(--serif);font-size:1.1rem;font-weight:300;color:var(--gold);margin:2rem 0 .8rem;letter-spacing:.07em;}
+.lp{font-size:.78rem;line-height:2;color:rgba(255,255,255,.5);letter-spacing:.03em;margin-bottom:.85rem;}
+.ll{list-style:none;margin-bottom:.85rem;}
+.ll li{font-size:.78rem;line-height:2;color:rgba(255,255,255,.5);padding-left:1.3rem;position:relative;}
+.ll li::before{content:'—';position:absolute;left:0;color:var(--gold);}
+.sg{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:rgba(255,255,255,.04);margin-top:2.5rem;}
+.sc2{background:var(--dk);padding:2.5rem;}
+.sc2-ic{font-size:1.2rem;margin-bottom:1.2rem;color:var(--gold);}
+.sc2 h3{font-family:var(--serif);font-size:1.05rem;font-weight:300;color:var(--white);margin-bottom:.8rem;}
+.sc2 p{font-size:.74rem;line-height:1.9;color:rgba(255,255,255,.4);}
+.cfw{margin-top:3rem;}
+.cfg{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem;}
+.cfg-full{grid-column:1/-1;}
+
+/* TOAST */
+#toast{position:fixed;bottom:2.5rem;right:2.5rem;z-index:9000;
+  background:var(--dk);border:1px solid var(--gold);padding:1rem 1.7rem;max-width:310px;
+  transform:translateX(calc(100% + 3.5rem));transition:transform .48s cubic-bezier(.25,.46,.45,.94);}
+#toast.on{transform:translateX(0);}
+#toast .tt{font-size:.55rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:.22rem;}
+#toast .tm{font-size:.76rem;color:rgba(255,255,255,.7);}
+
+@media(max-width:900px){
+  #nb{padding:1rem 1.5rem;}
+  .nb-links{gap:1.2rem;}
+  .cg,.ms-sec,.aw,.cl2,.cfg,.ft-g,.sg,.model-sp,#modal-box{grid-template-columns:1fr;}
+  .cc:first-child{grid-column:auto;}
+  .ms-txt{padding:2.5rem 1.8rem;}
+  .av{display:none;}
+  .cw,.ow,.lw,.sw{padding:2.5rem 1.2rem;}
+  .ft{padding:3rem 1.5rem;}
+  .h-t{font-size:3rem;}
+  .hero-ml,.hero-mr{display:none;}
+  #lang-btn{top:auto;bottom:1.5rem;right:1.5rem;transform:none;flex-direction:row;}
+  #modal-img{height:250px;}
+}
+</style>
+</head>
+<body>
+
+<!-- PAGE TRANSITION -->
+<div id="pt"><div id="pt-logo">LUXURY STORE</div></div>
+
+<!-- TOAST -->
+<div id="toast"><div class="tt">Notification</div><div class="tm" id="tm"></div></div>
+
+<!-- PRODUCT MODAL -->
+<div id="modal-overlay" onclick="closeModal(event)">
+  <div id="modal-box">
+    <button id="modal-close" onclick="closeModalBtn()">✕</button>
+    <div id="modal-img"><img id="m-img" src="" alt=""></div>
+    <div id="modal-content">
+      <div>
+        <div class="m-cat" id="m-cat"></div>
+        <div class="m-brand" id="m-brand"></div>
+        <div class="m-name" id="m-name"></div>
+        <div class="m-desc" id="m-desc"></div>
+      </div>
+      <div>
+        <div class="m-price" id="m-price"></div>
+        <div class="m-stock" id="m-stock"></div>
+        <button class="m-btn" id="m-btn" onclick="addFromModal()">
+          <span data-t="add_cart">+ Agregar al Carrito</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LANGUAGE SELECTOR -->
+<div id="lang-btn">
+  <div class="lang-opt on" onclick="setLang('es')">ES</div>
+  <div class="lang-opt" onclick="setLang('fr')">FR</div>
+  <div class="lang-opt" onclick="setLang('en')">EN</div>
+  <div class="lang-opt" onclick="setLang('pt')">PT</div>
+</div>
+
+<!-- NAVBAR -->
+<nav id="nb">
+  <a class="nb-brand" onclick="go('home')">LUXURY <em>STORE</em></a>
+  <div class="nb-links">
+    <a onclick="go('catalog')" data-t="nav_col">Colección</a>
+    <a onclick="go('service')" data-t="nav_srv">Servicios</a>
+    <a onclick="go('legal')" data-t="nav_leg">Legal</a>
+    <button class="nb-cart" onclick="go('cart')">
+      <span data-t="nav_cart">Carrito</span>
+      <span class="cb2" id="cb" style="display:none">0</span>
+    </button>
+    <span id="nu" style="display:contents">
+      <a onclick="go('login')" data-t="nav_acc">Acceder</a>
+      <a onclick="go('register')" class="nb-gold" data-t="nav_reg">Registrarse</a>
+    </span>
+    <span id="nl" style="display:none;align-items:center;gap:1.5rem;">
+      <a onclick="go('orders')" data-t="nav_ord">Pedidos</a>
+      <span id="nn" style="font-size:.63rem;color:var(--gold);letter-spacing:.1em;"></span>
+      <button onclick="logout()" data-t="nav_out" style="font-size:.63rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.4);">Salir</button>
+    </span>
+  </div>
+</nav>
+
+<!-- VIEW: HOME -->
+<div id="vh" class="v on">
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-ptcls" id="ptcls"></div>
+    <div id="hvlines"></div>
+    <div class="hero-ml"><img src="/model1.png" alt="Luxury Store Campaign"></div>
+    <div class="hero-mr"><img src="/model2.png" alt="Luxury Store Beauté"></div>
+    <div class="hero-c">
+      <div class="h-eye" data-t="h_eye">Maison de Couture — Collection 2026</div>
+      <h1 class="h-t">LUXURY<br><em>STORE</em></h1>
+      <p class="h-slogan" data-t="h_slogan">Où l'élégance devient un art de vivre</p>
+      <p class="h-sub" data-t="h_sub">Donde la elegancia se convierte en un arte de vivir</p>
+      <a class="h-btn" onclick="go('catalog')"><span data-t="h_cta">Découvrir la Collection</span></a>
+    </div>
+    <div class="hero-sc"><div class="sc-l"></div><span class="sc-t">Scroll</span></div>
+  </section>
+
+  <div class="mq"><div class="mq-inner">
+    <span>HAUTE COUTURE</span><span>SAVOIR-FAIRE</span><span>ÉLÉGANCE</span>
+    <span>EXCLUSIVITÉ</span><span>COLLECTION 2026</span><span>LUXURY STORE</span>
+    <span>PARFUMERIE</span><span>PRÊT-À-PORTER</span><span>MAROQUINERIE</span>
+    <span>HAUTE COUTURE</span><span>SAVOIR-FAIRE</span><span>ÉLÉGANCE</span>
+    <span>EXCLUSIVITÉ</span><span>COLLECTION 2026</span><span>LUXURY STORE</span>
+    <span>PARFUMERIE</span><span>PRÊT-À-PORTER</span><span>MAROQUINERIE</span>
+  </div></div>
+
+  <div class="model-sp">
+    <div class="ms-card">
+      <img src="/model1.png" alt="Campaign 2026">
+      <div class="ms-ov"><span class="ms-lbl" data-t="ms_l1">Campaign 2026</span><div class="ms-nm" data-t="ms_n1">L'Art du Mouvement</div><div class="ms-sub" data-t="ms_s1">Haute Couture · Prêt-à-Porter</div></div>
+    </div>
+    <div class="ms-card">
+      <img src="/model2.png" alt="Beauté">
+      <div class="ms-ov"><span class="ms-lbl" data-t="ms_l2">Beauté & Parfumerie</span><div class="ms-nm" data-t="ms_n2">L'Essence du Luxe</div><div class="ms-sub" data-t="ms_s2">Parfums · Beauté · Joaillerie</div></div>
+    </div>
+  </div>
+
+  <div class="sh">
+    <div class="sh-eye" data-t="sh_eye">Nos Univers</div>
+    <h2 class="sh-title" data-t="sh_title">La <em>Maison</em> en cinq mondes</h2>
+    <div class="sh-line"></div>
+  </div>
+
+  <div class="cg">
+    <div class="cc" onclick="fgo('ropa')">
+      <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=900&q=80" alt="Couture" loading="lazy">
+      <div class="co"><span class="co-l">Prêt-à-Porter</span><div class="co-n">Haute Couture</div><span class="co-a">Explorer →</span></div>
+    </div>
+    <div class="cc" onclick="fgo('perfumes')">
+      <img src="https://images.unsplash.com/photo-1541643600914-78b084683702?auto=format&fit=crop&w=600&q=80" alt="Parfums" loading="lazy">
+      <div class="co"><span class="co-l">Parfumerie</span><div class="co-n">Parfums</div><span class="co-a">Explorer →</span></div>
+    </div>
+    <div class="cc" onclick="fgo('accesorios')">
+      <img src="https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=600&q=80" alt="Accessoires" loading="lazy">
+      <div class="co"><span class="co-l">Maroquinerie</span><div class="co-n">Sacs & Accessoires</div><span class="co-a">Explorer →</span></div>
+    </div>
+    <div class="cc" onclick="fgo('joyeria')">
+      <img src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=600&q=80" alt="Joaillerie" loading="lazy">
+      <div class="co"><span class="co-l">Joaillerie Fine</span><div class="co-n">Bijoux</div><span class="co-a">Explorer →</span></div>
+    </div>
+    <div class="cc" onclick="fgo('calzado')">
+      <img src="https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=600&q=80" alt="Souliers" loading="lazy">
+      <div class="co"><span class="co-l">Cordonnerie</span><div class="co-n">Souliers</div><span class="co-a">Explorer →</span></div>
+    </div>
+  </div>
+
+  <div class="ms-sec">
+    <div class="ms-img"><img src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=900&q=80" alt="La Maison" loading="lazy"></div>
+    <div class="ms-txt"><div class="ms-c">
+      <div class="eye">Notre Histoire</div>
+      <h2 data-t="ms_h2">L'Esprit de la<br>Haute Couture</h2>
+      <p data-t="ms_p">Luxury Store nace de la pasión por la excelencia y el refinamiento absoluto. Cada pieza de nuestra colección es seleccionada con la misma meticulosidad que define a las grandes Maisons de París.</p>
+      <a class="btn-ol" onclick="go('catalog')" data-t="ms_btn">Découvrir →</a>
+    </div></div>
+  </div>
+
+  <footer class="ft">
+    <div class="ft-g">
+      <div>
+        <div class="ft-brand">LUXURY STORE</div>
+        <p class="ft-desc" data-t="ft_desc">Maison de couture dédiée à l'excellence et au raffinement absolu.</p>
+      </div>
+      <div class="ft-col">
+        <h4 data-t="ft_col">Collection</h4>
+        <a onclick="fgo('ropa')" data-t="ft_ropa">Haute Couture</a>
+        <a onclick="fgo('perfumes')" data-t="ft_perf">Parfumerie</a>
+        <a onclick="fgo('accesorios')" data-t="ft_acc">Maroquinerie</a>
+        <a onclick="fgo('joyeria')" data-t="ft_joy">Joaillerie</a>
+        <a onclick="fgo('calzado')" data-t="ft_cal">Souliers</a>
+      </div>
+      <div class="ft-col">
+        <h4 data-t="ft_srv">Services</h4>
+        <span onclick="go('service')" data-t="ft_sc">Service Client</span>
+        <span onclick="go('orders')" data-t="ft_ord">Mes Commandes</span>
+        <span onclick="go('cart')" data-t="ft_pan">Mon Panier</span>
+      </div>
+      <div class="ft-col">
+        <h4 data-t="ft_info">Informations</h4>
+        <span onclick="slt('mentions')" data-t="ft_men">Mentions Légales</span>
+        <span onclick="slt('privacy')" data-t="ft_prv">Confidentialité</span>
+        <span onclick="slt('conditions')" data-t="ft_cgv">Conditions de Vente</span>
+      </div>
+    </div>
+    <div class="ft-bot">
+      <span class="ft-copy">© 2026 LUXURY STORE — Tous droits réservés</span>
+      <div class="ft-leg">
+        <a onclick="slt('mentions')" data-t="ft_men">Mentions Légales</a>
+        <a onclick="slt('privacy')" data-t="ft_prv">Confidentialité</a>
+        <a onclick="slt('conditions')" data-t="ft_cgv">CGV</a>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- VIEW: CATALOG -->
+<div id="vc" class="v">
+  <div class="ch"><h1 data-t="cat_h1">La Collection</h1><p data-t="cat_sub">Pièces d'exception — Saison 2026</p></div>
+  <div class="cf">
+    <span class="cf-lbl" data-t="fil_lbl">Filtrar</span>
+    <div class="cf-btns">
+      <button class="fb on" onclick="sf('')" data-c="">Todo</button>
+      <button class="fb" onclick="sf('ropa')" data-c="ropa" data-t="f_ropa">Couture</button>
+      <button class="fb" onclick="sf('perfumes')" data-c="perfumes" data-t="f_perf">Parfums</button>
+      <button class="fb" onclick="sf('accesorios')" data-c="accesorios" data-t="f_acc">Accessoires</button>
+      <button class="fb" onclick="sf('joyeria')" data-c="joyeria" data-t="f_joy">Joaillerie</button>
+      <button class="fb" onclick="sf('calzado')" data-c="calzado" data-t="f_cal">Souliers</button>
+    </div>
+    <input class="fs" id="si" placeholder="Rechercher..." oninput="sp(this.value)" data-t-ph="srch_ph">
+  </div>
+  <div id="pc"></div>
+</div>
+
+<!-- VIEW: LOGIN -->
+<div id="vl" class="v">
+  <div class="aw">
+    <div class="av"><div class="av-bg"></div><div class="av-glow"></div>
+      <div class="av-logo">LUXURY<br>STORE</div><div class="av-sub">Maison de Couture</div>
+    </div>
+    <div class="af">
+      <h2 data-t="lg_h2">Bienvenue</h2><p class="sub" data-t="lg_sub">Accédez à votre espace privé</p>
+      <div id="le" class="me" style="display:none"></div>
+      <div class="ff"><label data-t="lg_em">Adresse Email</label><input type="email" id="lem" onkeydown="if(event.key==='Enter')dl()"></div>
+      <div class="ff"><label data-t="lg_pw">Mot de Passe</label><input type="password" id="lp" onkeydown="if(event.key==='Enter')dl()"></div>
+      <button class="bs" id="lb" onclick="dl()" data-t="lg_btn">Accéder</button>
+      <p class="al"><span data-t="lg_lnk1">Pas encore membre ?</span> <a onclick="go('register')" data-t="lg_lnk2">Créer un compte</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW: REGISTER -->
+<div id="vr" class="v">
+  <div class="aw">
+    <div class="av"><div class="av-bg"></div><div class="av-glow"></div>
+      <div class="av-logo">LUXURY<br>STORE</div><div class="av-sub" data-t="rg_vs">Rejoignez la Maison</div>
+    </div>
+    <div class="af">
+      <h2 data-t="rg_h2">Créer un Compte</h2><p class="sub" data-t="rg_sub">Accédez à notre univers d'exception</p>
+      <div id="re" class="me" style="display:none"></div><div id="rs" class="ms2" style="display:none"></div>
+      <div class="ff"><label data-t="rg_nm">Nom Complet</label><input type="text" id="rn"></div>
+      <div class="ff"><label data-t="rg_em">Adresse Email</label><input type="email" id="rem"></div>
+      <div class="ff"><label data-t="rg_pw">Mot de Passe</label><input type="password" id="rp"></div>
+      <button class="bs" id="rb" onclick="dr()" data-t="rg_btn">Créer mon Compte</button>
+      <p class="al"><span data-t="rg_lnk1">Déjà membre ?</span> <a onclick="go('login')" data-t="rg_lnk2">Se connecter</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW: CART -->
+<div id="vca" class="v"><div class="cw">
+  <div class="pt" data-t="cart_h">Mon Panier</div>
+  <div class="ps" data-t="cart_sub">Vos sélections d'exception</div>
+  <div class="dg"></div><div id="cc"></div>
+</div></div>
+
+<!-- VIEW: ORDERS -->
+<div id="vo" class="v"><div class="ow">
+  <div class="pt" data-t="ord_h">Mes Commandes</div>
+  <div class="ps" data-t="ord_sub">Historique de vos achats</div>
+  <div class="dg"></div><div id="oc"></div>
+</div></div>
+
+<!-- VIEW: SERVICE -->
+<div id="vsr" class="v"><div class="sw">
+  <div class="sh-eye" data-t="srv_eye">Notre Engagement</div>
+  <div class="pt" data-t="srv_h">Service Client</div>
+  <div class="dg"></div>
+  <div class="sg">
+    <div class="sc2"><div class="sc2-ic">◈</div><h3 data-t="sv1_h">Atelier Personnalisé</h3><p data-t="sv1_p">Cada pieza puede ser personalizada. Nuestro equipo de artesanos crea versiones únicas de cualquier creación de la Maison.</p></div>
+    <div class="sc2"><div class="sc2-ic">◇</div><h3 data-t="sv2_h">Livraison Privée</h3><p data-t="sv2_p">Envío discreto en embalaje de lujo a cualquier destino del mundo. Certificado de autenticidad incluido.</p></div>
+    <div class="sc2"><div class="sc2-ic">◆</div><h3 data-t="sv3_h">Garantie Maison</h3><p data-t="sv3_p">Todos los productos tienen garantía de autenticidad durante 24 meses. Cualquier imperfección corregida gratuitamente.</p></div>
+    <div class="sc2"><div class="sc2-ic">✦</div><h3 data-t="sv4_h">Conseiller Privé</h3><p data-t="sv4_p">Un asesor personal para guiar tus elecciones e informarte de las nuevas colecciones antes del lanzamiento.</p></div>
+  </div>
+  <div class="cfw">
+    <h2 style="font-family:var(--serif);font-size:1.7rem;font-weight:300;color:var(--white);margin-bottom:1.7rem;letter-spacing:.1em;" data-t="sv_ct">Nous Contacter</h2>
+    <div id="cmsg"></div>
+    <div class="cfg">
+      <div class="ff"><label data-t="ct_nm">Nom</label><input type="text" id="cn"></div>
+      <div class="ff"><label data-t="ct_em">Email</label><input type="email" id="ce"></div>
+      <div class="ff cfg-full"><label data-t="ct_msg">Message</label><textarea id="cm"></textarea></div>
+    </div>
+    <button class="bs" style="max-width:270px;margin-top:1rem;" onclick="sc()" data-t="ct_btn">Envoyer</button>
+  </div>
+</div></div>
+
+<!-- VIEW: LEGAL -->
+<div id="vlg" class="v"><div class="lw">
+  <div class="sh-eye">Informations Légales</div>
+  <div class="pt" style="margin-bottom:2rem;" data-t="lg2_h">Espace Légal</div>
+  <div class="lnav">
+    <div class="lt on" onclick="stt('mentions')" data-t="leg_t1">Mentions Légales</div>
+    <div class="lt" onclick="stt('privacy')" data-t="leg_t2">Confidentialité</div>
+    <div class="lt" onclick="stt('conditions')" data-t="leg_t3">Conditions de Vente</div>
+  </div>
+  <div class="ls on" id="ll-mentions">
+    <h1 class="lh1" data-t="mn_h">Mentions Légales</h1>
+    <p class="lp" style="color:var(--gold);font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;">En vigueur au 1er janvier 2026</p>
+    <h2 class="lh2" data-t="mn_1">1. Éditeur du Site</h2><p class="lp" data-t="mn_1p">Luxury Store SAS, société au capital de 500.000 €. Siège : Avenue Montaigne 30, 75008 Paris, France.</p>
+    <h2 class="lh2" data-t="mn_2">2. Hébergement</h2><p class="lp" data-t="mn_2p">Infrastructure sécurisée Docker et microservices. Disponibilité garantie 99,9%.</p>
+    <h2 class="lh2" data-t="mn_3">3. Propriété Intellectuelle</h2><p class="lp" data-t="mn_3p">Tous les éléments sont propriété exclusive de Luxury Store SAS, protégés par les lois françaises et internationales.</p>
+    <h2 class="lh2" data-t="mn_4">4. Responsabilité</h2><p class="lp" data-t="mn_4p">La responsabilité de Luxury Store ne peut être engagée en cas de force majeure ou interruption de service.</p>
+  </div>
+  <div class="ls" id="ll-privacy">
+    <h1 class="lh1" data-t="pv_h">Politique de Confidentialité</h1>
+    <p class="lp" style="color:var(--gold);font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;">Conforme au RGPD</p>
+    <h2 class="lh2" data-t="pv_1">1. Données Collectées</h2>
+    <ul class="ll"><li data-t="pv_1a">Nom complet et email pour identification</li><li data-t="pv_1b">Historial de commandes</li><li data-t="pv_1c">Données de navigation anonymisées</li></ul>
+    <h2 class="lh2" data-t="pv_2">2. Utilisation</h2><p class="lp" data-t="pv_2p">Données utilisées exclusivement pour gestion du compte et traitement des commandes.</p>
+    <h2 class="lh2" data-t="pv_3">3. Sécurité</h2><p class="lp" data-t="pv_3p">Données chiffrées, mots de passe hashés, tokens JWT, rate limiting et headers de sécurité HTTP.</p>
+    <h2 class="lh2" data-t="pv_4">4. Vos Droits</h2><p class="lp" data-t="pv_4p">Droits RGPD : accès, rectification, effacement, portabilité. Contact : privacy@luxurystore.com</p>
+  </div>
+  <div class="ls" id="ll-conditions">
+    <h1 class="lh1" data-t="cv_h">Conditions Générales de Vente</h1>
+    <h2 class="lh2" data-t="cv_1">1. Objet</h2><p class="lp" data-t="cv_1p">Les CGV régissent toutes les ventes Luxury Store. Toute commande implique leur acceptation.</p>
+    <h2 class="lh2" data-t="cv_2">2. Prix</h2><p class="lp" data-t="cv_2p">Prix en USD TTC. Luxury Store peut modifier ses prix à tout moment.</p>
+    <h2 class="lh2" data-t="cv_3">3. Livraison</h2>
+    <ul class="ll"><li data-t="cv_3a">Standard : 5-10 jours ouvrés</li><li data-t="cv_3b">Express : 48-72h</li><li data-t="cv_3c">White Glove VIP : livraison en main propre</li><li data-t="cv_3d">Envois assurés valeur totale</li></ul>
+    <h2 class="lh2" data-t="cv_4">4. Retours</h2><p class="lp" data-t="cv_4p">14 jours pour retourner en état d'origine. Parfums ouverts et articles sur mesure exclus.</p>
+    <h2 class="lh2" data-t="cv_5">5. Authenticité</h2><p class="lp" data-t="cv_5p">Certificat d'authenticité et garantie Maison 24 mois inclus avec chaque article.</p>
+  </div>
+</div></div>
+
+<script>
+// ═══ TRANSLATIONS (compact) ═══════════════════════════════════════════════
+const T={
+  es:{
+    nav_col:'Colección',nav_srv:'Servicios',nav_leg:'Legal',nav_cart:'Carrito',
+    nav_acc:'Acceder',nav_reg:'Registrarse',nav_ord:'Pedidos',nav_out:'Salir',
+    h_eye:'Maison de Couture — Colección 2026',
+    h_slogan:'Où l\'élégance devient un art de vivre',
+    h_sub:'Donde la elegancia se convierte en un arte de vivir',
+    h_cta:'Descubrir la Colección',
+    ms_l1:'Campaña 2026',ms_n1:'El Arte del Movimiento',ms_s1:'Alta Costura · Prêt-à-Porter',
+    ms_l2:'Belleza & Perfumería',ms_n2:'La Esencia del Lujo',ms_s2:'Perfumes · Belleza · Joyería',
+    sh_eye:'Nuestros Universos',sh_title:'La <em>Maison</em> en cinco mundos',
+    ms_h2:'El Espíritu de la<br>Alta Costura',
+    ms_p:'Luxury Store nace de la pasión por la excelencia. Cada pieza es seleccionada con la misma meticulosidad que define a las grandes Maisons de París.',
+    ms_btn:'Descubrir →',ft_desc:'Maison de couture dedicada a la excelencia y el refinamiento absoluto.',
+    ft_col:'Colección',ft_ropa:'Alta Costura',ft_perf:'Perfumería',ft_acc:'Marroquinería',ft_joy:'Joyería',ft_cal:'Calzado',
+    ft_srv:'Servicios',ft_sc:'Servicio al Cliente',ft_ord:'Mis Pedidos',ft_pan:'Mi Carrito',
+    ft_info:'Información',ft_men:'Menciones Legales',ft_prv:'Privacidad',ft_cgv:'Condiciones de Venta',
+    cat_h1:'La Colección',cat_sub:'Piezas de excepción — Temporada 2026',
+    fil_lbl:'Filtrar por',f_ropa:'Costura',f_perf:'Perfumes',f_acc:'Accesorios',f_joy:'Joyería',f_cal:'Calzado',
+    srch_ph:'Buscar...',
+    lg_h2:'Bienvenido/a',lg_sub:'Accede a tu espacio privado',lg_em:'Correo Electrónico',lg_pw:'Contraseña',
+    lg_btn:'Acceder',lg_lnk1:'¿No tienes cuenta?',lg_lnk2:'Crear cuenta',
+    rg_vs:'Únete a la Maison',rg_h2:'Crear una Cuenta',rg_sub:'Accede a nuestro universo de excepción',
+    rg_nm:'Nombre Completo',rg_em:'Correo Electrónico',rg_pw:'Contraseña',
+    rg_btn:'Crear mi Cuenta',rg_lnk1:'¿Ya eres miembro?',rg_lnk2:'Iniciar sesión',
+    cart_h:'Mi Carrito',cart_sub:'Tus selecciones de excepción',
+    ord_h:'Mis Pedidos',ord_sub:'Historial de tus compras',
+    srv_eye:'Nuestro Compromiso',srv_h:'Servicio al Cliente',
+    sv1_h:'Atelier Personalizado',sv1_p:'Cada pieza puede ser personalizada. Nuestros artesanos crean versiones únicas de cualquier creación.',
+    sv2_h:'Entrega Privada',sv2_p:'Envío discreto en embalaje de lujo a cualquier destino del mundo.',
+    sv3_h:'Garantía Maison',sv3_p:'Todos los productos tienen garantía de autenticidad durante 24 meses.',
+    sv4_h:'Asesor Privado',sv4_p:'Un asesor personal para guiar tus elecciones y acceso anticipado a nuevas colecciones.',
+    sv_ct:'Contáctenos',ct_nm:'Nombre',ct_em:'Email',ct_msg:'Mensaje',ct_btn:'Enviar',
+    lg2_h:'Espacio Legal',leg_t1:'Menciones Legales',leg_t2:'Privacidad',leg_t3:'Condiciones de Venta',
+    mn_h:'Menciones Legales',mn_1:'1. Editor',mn_1p:'Luxury Store SAS, capital 500.000€. Sede: Avenue Montaigne 30, 75008 París, Francia.',
+    mn_2:'2. Alojamiento',mn_2p:'Infraestructura Docker y microservicios. Disponibilidad garantizada 99,9%.',
+    mn_3:'3. Propiedad Intelectual',mn_3p:'Todos los elementos son propiedad exclusiva de Luxury Store SAS.',
+    mn_4:'4. Responsabilidad',mn_4p:'La responsabilidad de Luxury Store no puede comprometerse en casos de fuerza mayor.',
+    pv_h:'Política de Privacidad',pv_1:'1. Datos Recopilados',
+    pv_1a:'Nombre y correo para identificación',pv_1b:'Historial de pedidos',pv_1c:'Datos de navegación anonimizados',
+    pv_2:'2. Uso',pv_2p:'Datos usados exclusivamente para gestión de cuenta y pedidos.',
+    pv_3:'3. Seguridad',pv_3p:'Datos cifrados, contraseñas hasheadas, JWT, rate limiting y headers HTTP de seguridad.',
+    pv_4:'4. Tus Derechos',pv_4p:'Conforme al RGPD: acceso, rectificación, eliminación y portabilidad. privacy@luxurystore.com',
+    cv_h:'Condiciones de Venta',cv_1:'1. Objeto',cv_1p:'Las CGV rigen todas las ventas. Cualquier pedido implica su aceptación total.',
+    cv_2:'2. Precios',cv_2p:'Precios en USD con todos los impuestos incluidos.',
+    cv_3:'3. Entrega',cv_3a:'Estándar: 5-10 días hábiles',cv_3b:'Express: 48-72h',cv_3c:'White Glove VIP: entrega en mano',cv_3d:'Todos los envíos asegurados',
+    cv_4:'4. Devoluciones',cv_4p:'14 días para devolver en estado original. Perfumes abiertos excluidos.',
+    cv_5:'5. Autenticidad',cv_5p:'Certificado de autenticidad y garantía Maison 24 meses incluidos.',
+    add_cart:'+ Agregar al Carrito',view_detail:'Ver Detalle',
+  },
+  fr:{
+    nav_col:'Collection',nav_srv:'Services',nav_leg:'Légal',nav_cart:'Panier',
+    nav_acc:'Accéder',nav_reg:'S\'inscrire',nav_ord:'Commandes',nav_out:'Sortir',
+    h_eye:'Maison de Couture — Collection 2026',h_slogan:'Où l\'élégance devient un art de vivre',
+    h_sub:'Où le luxe devient une seconde nature',h_cta:'Découvrir la Collection',
+    ms_l1:'Campagne 2026',ms_n1:'L\'Art du Mouvement',ms_s1:'Haute Couture · Prêt-à-Porter',
+    ms_l2:'Beauté & Parfumerie',ms_n2:'L\'Essence du Luxe',ms_s2:'Parfums · Beauté · Joaillerie',
+    sh_eye:'Nos Univers',sh_title:'La <em>Maison</em> en cinq mondes',
+    ms_h2:'L\'Esprit de la<br>Haute Couture',
+    ms_p:'Luxury Store est né de la passion pour l\'excellence. Chaque pièce est sélectionnée avec la même méticulosité des grandes Maisons de Paris.',
+    ms_btn:'Découvrir →',ft_desc:'Maison de couture dédiée à l\'excellence et au raffinement absolu.',
+    ft_col:'Collection',ft_ropa:'Haute Couture',ft_perf:'Parfumerie',ft_acc:'Maroquinerie',ft_joy:'Joaillerie',ft_cal:'Souliers',
+    ft_srv:'Services',ft_sc:'Service Client',ft_ord:'Mes Commandes',ft_pan:'Mon Panier',
+    ft_info:'Informations',ft_men:'Mentions Légales',ft_prv:'Confidentialité',ft_cgv:'Conditions de Vente',
+    cat_h1:'La Collection',cat_sub:'Pièces d\'exception — Saison 2026',
+    fil_lbl:'Filtrer par',f_ropa:'Couture',f_perf:'Parfums',f_acc:'Accessoires',f_joy:'Joaillerie',f_cal:'Souliers',
+    srch_ph:'Rechercher...',
+    lg_h2:'Bienvenue',lg_sub:'Accédez à votre espace privé',lg_em:'Adresse Email',lg_pw:'Mot de Passe',
+    lg_btn:'Accéder',lg_lnk1:'Pas encore membre ?',lg_lnk2:'Créer un compte',
+    rg_vs:'Rejoignez la Maison',rg_h2:'Créer un Compte',rg_sub:'Accédez à notre univers d\'exception',
+    rg_nm:'Nom Complet',rg_em:'Adresse Email',rg_pw:'Mot de Passe',
+    rg_btn:'Créer mon Compte',rg_lnk1:'Déjà membre ?',rg_lnk2:'Se connecter',
+    cart_h:'Mon Panier',cart_sub:'Vos sélections d\'exception',
+    ord_h:'Mes Commandes',ord_sub:'Historique de vos achats',
+    srv_eye:'Notre Engagement',srv_h:'Service Client',
+    sv1_h:'Atelier Personnalisé',sv1_p:'Chaque pièce peut être personnalisée. Nos artisans créent des versions uniques.',
+    sv2_h:'Livraison Privée',sv2_p:'Expédition discrète en emballage de luxe vers n\'importe quelle destination.',
+    sv3_h:'Garantie Maison',sv3_p:'Garantie d\'authenticité Maison 24 mois sur tous les produits.',
+    sv4_h:'Conseiller Privé',sv4_p:'Un conseiller personnel pour guider vos choix et accès anticipé aux nouvelles collections.',
+    sv_ct:'Nous Contacter',ct_nm:'Nom',ct_em:'Email',ct_msg:'Message',ct_btn:'Envoyer',
+    lg2_h:'Espace Légal',leg_t1:'Mentions Légales',leg_t2:'Confidentialité',leg_t3:'Conditions de Vente',
+    mn_h:'Mentions Légales',mn_1:'1. Éditeur',mn_1p:'Luxury Store SAS, capital 500.000€. Siège : Avenue Montaigne 30, 75008 Paris, France.',
+    mn_2:'2. Hébergement',mn_2p:'Infrastructure Docker et microservices. Disponibilité garantie 99,9%.',
+    mn_3:'3. Propriété Intellectuelle',mn_3p:'Tous les éléments sont propriété exclusive de Luxury Store SAS.',
+    mn_4:'4. Responsabilité',mn_4p:'La responsabilité de Luxury Store ne peut être engagée en cas de force majeure.',
+    pv_h:'Politique de Confidentialité',pv_1:'1. Données Collectées',
+    pv_1a:'Nom et email pour identification',pv_1b:'Historique des commandes',pv_1c:'Données de navigation anonymisées',
+    pv_2:'2. Utilisation',pv_2p:'Données utilisées exclusivement pour la gestion du compte et des commandes.',
+    pv_3:'3. Sécurité',pv_3p:'Données chiffrées, mots de passe hashés, JWT, rate limiting et headers HTTP sécurisés.',
+    pv_4:'4. Vos Droits',pv_4p:'Conformément au RGPD : accès, rectification, effacement, portabilité. privacy@luxurystore.com',
+    cv_h:'Conditions Générales de Vente',cv_1:'1. Objet',cv_1p:'Les CGV régissent toutes les ventes. Toute commande implique leur acceptation.',
+    cv_2:'2. Prix',cv_2p:'Prix en USD, toutes taxes comprises.',
+    cv_3:'3. Livraison',cv_3a:'Standard : 5-10 jours ouvrés',cv_3b:'Express : 48-72h',cv_3c:'White Glove VIP : livraison en main propre',cv_3d:'Envois assurés pour leur valeur totale',
+    cv_4:'4. Retours',cv_4p:'14 jours pour retourner en état d\'origine. Parfums ouverts exclus.',
+    cv_5:'5. Authenticité',cv_5p:'Certificat d\'authenticité et garantie Maison 24 mois inclus.',
+    add_cart:'+ Ajouter au Panier',view_detail:'Voir le Détail',
+  },
+  en:{
+    nav_col:'Collection',nav_srv:'Services',nav_leg:'Legal',nav_cart:'Cart',
+    nav_acc:'Sign In',nav_reg:'Register',nav_ord:'Orders',nav_out:'Sign Out',
+    h_eye:'Maison de Couture — Collection 2026',h_slogan:'Where elegance becomes an art of living',
+    h_sub:'Luxury redefined — born in Paris, worn worldwide',h_cta:'Discover the Collection',
+    ms_l1:'Campaign 2026',ms_n1:'The Art of Movement',ms_s1:'Haute Couture · Prêt-à-Porter',
+    ms_l2:'Beauty & Fragrance',ms_n2:'The Essence of Luxury',ms_s2:'Perfumes · Beauty · Jewellery',
+    sh_eye:'Our Universes',sh_title:'The <em>Maison</em> in five worlds',
+    ms_h2:'The Spirit of<br>Haute Couture',
+    ms_p:'Luxury Store was born from a passion for excellence. Each piece is selected with the same meticulousness that defines the great Maisons of Paris.',
+    ms_btn:'Discover →',ft_desc:'A couture house dedicated to absolute excellence and refinement.',
+    ft_col:'Collection',ft_ropa:'Haute Couture',ft_perf:'Fragrance',ft_acc:'Leather Goods',ft_joy:'Jewellery',ft_cal:'Shoes',
+    ft_srv:'Services',ft_sc:'Customer Service',ft_ord:'My Orders',ft_pan:'My Cart',
+    ft_info:'Information',ft_men:'Legal Notice',ft_prv:'Privacy Policy',ft_cgv:'Terms of Sale',
+    cat_h1:'The Collection',cat_sub:'Exceptional pieces — Season 2026',
+    fil_lbl:'Filter by',f_ropa:'Couture',f_perf:'Fragrance',f_acc:'Accessories',f_joy:'Jewellery',f_cal:'Shoes',
+    srch_ph:'Search...',
+    lg_h2:'Welcome',lg_sub:'Access your private space',lg_em:'Email Address',lg_pw:'Password',
+    lg_btn:'Sign In',lg_lnk1:'Not a member yet?',lg_lnk2:'Create account',
+    rg_vs:'Join the Maison',rg_h2:'Create an Account',rg_sub:'Access our world of exception',
+    rg_nm:'Full Name',rg_em:'Email Address',rg_pw:'Password',
+    rg_btn:'Create my Account',rg_lnk1:'Already a member?',rg_lnk2:'Sign in',
+    cart_h:'My Cart',cart_sub:'Your exceptional selections',
+    ord_h:'My Orders',ord_sub:'Your purchase history',
+    srv_eye:'Our Commitment',srv_h:'Customer Service',
+    sv1_h:'Personalised Atelier',sv1_p:'Every piece can be customised. Our craftsmen create unique versions of any Maison creation.',
+    sv2_h:'Private Delivery',sv2_p:'Discreet delivery in luxury packaging to any destination worldwide.',
+    sv3_h:'Maison Guarantee',sv3_p:'24-month authenticity guarantee on all products.',
+    sv4_h:'Private Advisor',sv4_p:'A personal advisor to guide your choices and early access to new collections.',
+    sv_ct:'Contact Us',ct_nm:'Name',ct_em:'Email',ct_msg:'Message',ct_btn:'Send',
+    lg2_h:'Legal Space',leg_t1:'Legal Notice',leg_t2:'Privacy Policy',leg_t3:'Terms of Sale',
+    mn_h:'Legal Notice',mn_1:'1. Publisher',mn_1p:'Luxury Store SAS, €500,000 capital. HQ: 30 Avenue Montaigne, 75008 Paris, France.',
+    mn_2:'2. Hosting',mn_2p:'Docker and microservices infrastructure. 99.9% availability guaranteed.',
+    mn_3:'3. Intellectual Property',mn_3p:'All elements are the exclusive property of Luxury Store SAS.',
+    mn_4:'4. Liability',mn_4p:'Luxury Store liability cannot be engaged in cases of force majeure.',
+    pv_h:'Privacy Policy',pv_1:'1. Data Collected',
+    pv_1a:'Name and email for identification',pv_1b:'Order history',pv_1c:'Anonymised browsing data',
+    pv_2:'2. Use',pv_2p:'Data used exclusively for account management and order processing.',
+    pv_3:'3. Security',pv_3p:'Encrypted data, hashed passwords, JWT, rate limiting and HTTP security headers.',
+    pv_4:'4. Your Rights',pv_4p:'GDPR rights: access, rectification, erasure, portability. privacy@luxurystore.com',
+    cv_h:'Terms and Conditions of Sale',cv_1:'1. Purpose',cv_1p:'T&Cs govern all sales. Any order implies full acceptance.',
+    cv_2:'2. Prices',cv_2p:'Prices in USD, all taxes included.',
+    cv_3:'3. Delivery',cv_3a:'Standard: 5-10 business days',cv_3b:'Express: 48-72h',cv_3c:'White Glove VIP: hand delivery',cv_3d:'All shipments insured full value',
+    cv_4:'4. Returns',cv_4p:'14 days to return in original condition. Unsealed perfumes excluded.',
+    cv_5:'5. Authenticity',cv_5p:'Certificate of authenticity and 24-month Maison guarantee included.',
+    add_cart:'+ Add to Cart',view_detail:'View Detail',
+  },
+  pt:{
+    nav_col:'Coleção',nav_srv:'Serviços',nav_leg:'Legal',nav_cart:'Carrinho',
+    nav_acc:'Entrar',nav_reg:'Cadastrar',nav_ord:'Pedidos',nav_out:'Sair',
+    h_eye:'Maison de Couture — Coleção 2026',h_slogan:'Onde a elegância se torna uma arte de viver',
+    h_sub:'O luxo redefinido — nascido em Paris, usado no mundo',h_cta:'Descobrir a Coleção',
+    ms_l1:'Campanha 2026',ms_n1:'A Arte do Movimento',ms_s1:'Alta Costura · Prêt-à-Porter',
+    ms_l2:'Beleza & Perfumaria',ms_n2:'A Essência do Luxo',ms_s2:'Perfumes · Beleza · Joalheria',
+    sh_eye:'Nossos Universos',sh_title:'A <em>Maison</em> em cinco mundos',
+    ms_h2:'O Espírito da<br>Alta Costura',
+    ms_p:'Luxury Store nasceu da paixão pela excelência. Cada peça é selecionada com o mesmo cuidado que define as grandes Maisons de Paris.',
+    ms_btn:'Descobrir →',ft_desc:'Maison de couture dedicada à excelência e ao refinamento absoluto.',
+    ft_col:'Coleção',ft_ropa:'Alta Costura',ft_perf:'Perfumaria',ft_acc:'Marroquinaria',ft_joy:'Joalheria',ft_cal:'Calçados',
+    ft_srv:'Serviços',ft_sc:'Atendimento',ft_ord:'Meus Pedidos',ft_pan:'Meu Carrinho',
+    ft_info:'Informações',ft_men:'Avisos Legais',ft_prv:'Privacidade',ft_cgv:'Condições de Venda',
+    cat_h1:'A Coleção',cat_sub:'Peças de exceção — Temporada 2026',
+    fil_lbl:'Filtrar por',f_ropa:'Costura',f_perf:'Perfumes',f_acc:'Acessórios',f_joy:'Joalheria',f_cal:'Calçados',
+    srch_ph:'Pesquisar...',
+    lg_h2:'Bem-vindo/a',lg_sub:'Acesse seu espaço privado',lg_em:'Endereço de Email',lg_pw:'Senha',
+    lg_btn:'Entrar',lg_lnk1:'Ainda não é membro?',lg_lnk2:'Criar conta',
+    rg_vs:'Junte-se à Maison',rg_h2:'Criar uma Conta',rg_sub:'Acesse nosso universo de exceção',
+    rg_nm:'Nome Completo',rg_em:'Endereço de Email',rg_pw:'Senha',
+    rg_btn:'Criar minha Conta',rg_lnk1:'Já é membro?',rg_lnk2:'Entrar',
+    cart_h:'Meu Carrinho',cart_sub:'Suas seleções de exceção',
+    ord_h:'Meus Pedidos',ord_sub:'Histórico de suas compras',
+    srv_eye:'Nosso Compromisso',srv_h:'Atendimento ao Cliente',
+    sv1_h:'Atelier Personalizado',sv1_p:'Cada peça pode ser personalizada. Nossos artesãos criam versões únicas.',
+    sv2_h:'Entrega Privada',sv2_p:'Entrega discreta em embalagem de luxo para qualquer destino do mundo.',
+    sv3_h:'Garantia Maison',sv3_p:'Garantia de autenticidade de 24 meses em todos os produtos.',
+    sv4_h:'Consultor Privado',sv4_p:'Um consultor pessoal para suas escolhas e acesso antecipado às novas coleções.',
+    sv_ct:'Entre em Contato',ct_nm:'Nome',ct_em:'Email',ct_msg:'Mensagem',ct_btn:'Enviar',
+    lg2_h:'Espaço Legal',leg_t1:'Avisos Legais',leg_t2:'Privacidade',leg_t3:'Condições de Venda',
+    mn_h:'Avisos Legais',mn_1:'1. Editor',mn_1p:'Luxury Store SAS, capital €500.000. Sede: Avenue Montaigne 30, 75008 Paris, França.',
+    mn_2:'2. Hospedagem',mn_2p:'Infraestrutura Docker e microsserviços. Disponibilidade garantida 99,9%.',
+    mn_3:'3. Propriedade Intelectual',mn_3p:'Todos os elementos são propriedade exclusiva da Luxury Store SAS.',
+    mn_4:'4. Responsabilidade',mn_4p:'A responsabilidade da Luxury Store não pode ser comprometida em casos de força maior.',
+    pv_h:'Política de Privacidade',pv_1:'1. Dados Coletados',
+    pv_1a:'Nome e email para identificação',pv_1b:'Histórico de pedidos',pv_1c:'Dados de navegação anonimizados',
+    pv_2:'2. Uso',pv_2p:'Dados usados exclusivamente para gestão de conta e pedidos.',
+    pv_3:'3. Segurança',pv_3p:'Dados criptografados, senhas hasheadas, JWT, rate limiting e headers HTTP de segurança.',
+    pv_4:'4. Seus Direitos',pv_4p:'Direitos RGPD: acesso, retificação, exclusão, portabilidade. privacy@luxurystore.com',
+    cv_h:'Condições Gerais de Venda',cv_1:'1. Objeto',cv_1p:'As CGV regem todas as vendas. Qualquer pedido implica sua aceitação.',
+    cv_2:'2. Preços',cv_2p:'Preços em USD com todos os impostos incluídos.',
+    cv_3:'3. Entrega',cv_3a:'Padrão: 5-10 dias úteis',cv_3b:'Express: 48-72h',cv_3c:'White Glove VIP: entrega em mãos',cv_3d:'Todos os envios segurados',
+    cv_4:'4. Devoluções',cv_4p:'14 dias para devolver em estado original. Perfumes abertos excluídos.',
+    cv_5:'5. Autenticidade',cv_5p:'Certificado de autenticidade e garantia Maison 24 meses incluídos.',
+    add_cart:'+ Adicionar ao Carrinho',view_detail:'Ver Detalhe',
+  }
+};
+
+let LANG='es';
+function setLang(l){
+  LANG=l;
+  document.querySelectorAll('.lang-opt').forEach((el,i)=>el.classList.toggle('on',['es','fr','en','pt'][i]===l));
+  document.querySelectorAll('[data-t]').forEach(el=>{
+    const k=el.getAttribute('data-t');
+    if(T[l]&&T[l][k]!==undefined)el.innerHTML=T[l][k];
+  });
+  document.querySelectorAll('[data-t-ph]').forEach(el=>{
+    const k=el.getAttribute('data-t-ph');
+    if(T[l]&&T[l][k]!==undefined)el.placeholder=T[l][k];
+  });
+}
+
+// ═══ CONFIG ═══════════════════════════════════════════════════════════════
+const GW='http://localhost:3000',AK='luxury-api-key-2024';
+let S={user:null,cart:[],filter:'',search:'',modalProduct:null};
+try{const u=localStorage.getItem('lu');if(u)S.user=JSON.parse(u);}catch(e){}
+
+// ═══ NAVIGATION ═══════════════════════════════════════════════════════════
+const VW={home:'vh',catalog:'vc',login:'vl',register:'vr',cart:'vca',orders:'vo',service:'vsr',legal:'vlg'};
+function go(v){
+  const pt=document.getElementById('pt');pt.classList.add('on');
+  setTimeout(()=>{
+    document.querySelectorAll('.v').forEach(x=>x.classList.remove('on'));
+    const t=document.getElementById(VW[v]);if(t)t.classList.add('on');
+    window.scrollTo(0,0);pt.classList.remove('on');
+    if(v==='catalog')lp();if(v==='cart')rc();if(v==='orders')lo();
+  },370);
+}
+function fgo(cat){S.filter=cat;go('catalog');}
+function slt(tab){go('legal');setTimeout(()=>stt(tab),430);}
+
+// ═══ NAVBAR ═══════════════════════════════════════════════════════════════
+window.addEventListener('scroll',()=>document.getElementById('nb').classList.toggle('s',scrollY>55));
+function un(){
+  const u=S.user;
+  document.getElementById('nu').style.display=u?'none':'contents';
+  const nl=document.getElementById('nl');nl.style.display=u?'flex':'none';
+  if(u)document.getElementById('nn').textContent=u.name;ucb();
+}
+function ucb(){
+  const n=S.cart.reduce((s,i)=>s+i.quantity,0);
+  const b=document.getElementById('cb');b.style.display=n>0?'flex':'none';b.textContent=n;
+}
+
+// ═══ TOAST ════════════════════════════════════════════════════════════════
+let tt2;
+function toast(msg,title='Luxury Store'){
+  const t=document.getElementById('toast');
+  document.querySelector('#toast .tt').textContent=title;
+  document.getElementById('tm').textContent=msg;
+  t.classList.add('on');clearTimeout(tt2);tt2=setTimeout(()=>t.classList.remove('on'),3400);
+}
+
+// ═══ PRODUCT MODAL ════════════════════════════════════════════════════════
+const CL_LABEL={ropa:'Haute Couture',perfumes:'Parfumerie',accesorios:'Maroquinerie',joyeria:'Joaillerie',calzado:'Souliers'};
+function openModal(p){
+  S.modalProduct=p;
+  const img=gi(p);
+  document.getElementById('m-img').src=img;
+  document.getElementById('m-img').alt=p.name;
+  document.getElementById('m-cat').textContent=CL_LABEL[p.category]||p.category;
+  document.getElementById('m-brand').textContent=p.brand;
+  document.getElementById('m-name').textContent=p.name;
+  document.getElementById('m-desc').textContent=p.description||'';
+  document.getElementById('m-price').textContent='$'+Number(p.price).toLocaleString();
+  const out=!p.available||p.stock===0;const low=p.stock<=10;
+  const stockEl=document.getElementById('m-stock');
+  stockEl.textContent=out?'Sin stock':(low?`Solo ${p.stock} disponibles`:`${p.stock} unidades disponibles`);
+  stockEl.className='m-stock'+(low&&!out?' low':'');
+  const btn=document.getElementById('m-btn');
+  btn.disabled=out;
+  btn.querySelector('span').textContent=out?'Épuisé':(T[LANG]?.add_cart||'+ Agregar al Carrito');
+  document.getElementById('modal-overlay').classList.add('on');
+  document.body.style.overflow='hidden';
+}
+function closeModal(e){
+  if(e.target===document.getElementById('modal-overlay'))closeModalBtn();
+}
+function closeModalBtn(){
+  document.getElementById('modal-overlay').classList.remove('on');
+  document.body.style.overflow='';
+  S.modalProduct=null;
+}
+function addFromModal(){
+  if(S.modalProduct){ac(S.modalProduct);closeModalBtn();}
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModalBtn();});
+
+// ═══ PRODUCT IMAGES (unique per product, correct per category) ════════════
+// PERFUMES — all perfume/bottle images
+const IMG_PERFUMES={
+  'shalimar':        'https://images.unsplash.com/photo-1547887537-6158d64c35b3?auto=format&fit=crop&w=600&q=80',
+  'flowerbomb':      'https://images.unsplash.com/photo-1547887537-6158d64c35b3?auto=format&fit=crop&w=600&q=80',
+  'aventus':         'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=80',
+  'black orchid':    'https://images.unsplash.com/photo-1545530784-3f07f462d883?auto=format&fit=crop&w=600&q=80',
+  'miss dior':       'https://images.unsplash.com/photo-1541643600914-78b084683702?auto=format&fit=crop&w=600&q=80',
+  'sauvage':         'https://images.unsplash.com/photo-1587017539504-67cfbddac569?auto=format&fit=crop&w=600&q=80',
+  'acqua':           'https://images.unsplash.com/photo-1588776813070-4946a3f9a0d3?auto=format&fit=crop&w=600&q=80',
+  'baccarat':        'https://images.unsplash.com/photo-1595425970377-c9703cf48b6d?auto=format&fit=crop&w=600&q=80',
+  'chanel':          'https://images.unsplash.com/photo-1566977776052-6e61e35bf9be?auto=format&fit=crop&w=600&q=80',
+  'oud wood':        'https://images.unsplash.com/photo-1512067868615-0f3c4fd00e5e?auto=format&fit=crop&w=600&q=80',
+};
+const IMG_ROPA={
+  'traje slim':      'https://images.unsplash.com/photo-1594938298603-c8148c4b8ec4?auto=format&fit=crop&w=600&q=80',
+  'blazer':          'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=600&q=80',
+  'camisa':          'https://images.unsplash.com/photo-1603251578711-3290ca1a0187?auto=format&fit=crop&w=600&q=80',
+  'vestido':         'https://images.unsplash.com/photo-1539008835657-9e8e9680c956?auto=format&fit=crop&w=600&q=80',
+  'palazzo':         'https://images.unsplash.com/photo-1506629082955-511b1aa562c8?auto=format&fit=crop&w=600&q=80',
+  'abrigo':          'https://images.unsplash.com/photo-1544923246-0fbfc56b4b2e?auto=format&fit=crop&w=600&q=80',
+  'camiseta':        'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=600&q=80',
+  'jersey':          'https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=600&q=80',
+  'chaqueta':        'https://images.unsplash.com/photo-1551488831-00ddcb6c6bd3?auto=format&fit=crop&w=600&q=80',
+  'shorts':          'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=600&q=80',
+};
+const IMG_ACC={
+  'birkin':          'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=600&q=80',
+  'kelly':           'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=600&q=80',
+  'zippy':           'https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=600&q=80',
+  'neverfull':       'https://images.unsplash.com/photo-1601924351433-2927f7a58dc9?auto=format&fit=crop&w=600&q=80',
+  'clutch':          'https://images.unsplash.com/photo-1591561954557-26941169b49e?auto=format&fit=crop&w=600&q=80',
+  'cintur':          'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=600&q=80',
+  'gafas':           'https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&w=600&q=80',
+  'bufanda':         'https://images.unsplash.com/photo-1520903920243-00d872a2d1c9?auto=format&fit=crop&w=600&q=80',
+  'carr':            'https://images.unsplash.com/photo-1601924994987-69e26d50dc26?auto=format&fit=crop&w=600&q=80',
+  'cartera':         'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=600&q=80',
+};
+const IMG_JOY={
+  'perlas':          'https://images.unsplash.com/photo-1611107419757-b6af4f4f2085?auto=format&fit=crop&w=600&q=80',
+  'pulsera':         'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=600&q=80',
+  'solitario':       'https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=600&q=80',
+  'pendientes':      'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=600&q=80',
+  'collar tennis':   'https://images.unsplash.com/photo-1573408301185-9519f94816b5?auto=format&fit=crop&w=600&q=80',
+  'brazalete':       'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=600&q=80',
+  'chevali':         'https://images.unsplash.com/photo-1602751584552-8ba73aad10e1?auto=format&fit=crop&w=600&q=80',
+  'submariner':      'https://images.unsplash.com/photo-1587836374828-4dbafa94cf0e?auto=format&fit=crop&w=600&q=80',
+  'cadena':          'https://images.unsplash.com/photo-1610694955371-d4a3e0ce4b52?auto=format&fit=crop&w=600&q=80',
+  'anillo':          'https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=600&q=80',
+};
+const IMG_CAL={
+  'oxford':          'https://images.unsplash.com/photo-1614253429340-98120bd2a8ba?auto=format&fit=crop&w=600&q=80',
+  'mocas':           'https://images.unsplash.com/photo-1567401893414-76b7b1e5a7a5?auto=format&fit=crop&w=600&q=80',
+  'botin':           'https://images.unsplash.com/photo-1608256246200-53e635b5b65f?auto=format&fit=crop&w=600&q=80',
+  'sandalia':        'https://images.unsplash.com/photo-1586105251261-72a756497a11?auto=format&fit=crop&w=600&q=80',
+  'sneaker':         'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80',
+  'bota cowboy':     'https://images.unsplash.com/photo-1638247025967-b4e38f787b76?auto=format&fit=crop&w=600&q=80',
+  'espadrille':      'https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?auto=format&fit=crop&w=600&q=80',
+  'derby':           'https://images.unsplash.com/photo-1614253429340-98120bd2a8ba?auto=format&fit=crop&w=600&q=80',
+  'mule':            'https://images.unsplash.com/photo-1586105251261-72a756497a11?auto=format&fit=crop&w=600&q=80',
+  'bota alta':       'https://images.unsplash.com/photo-1608256246200-53e635b5b65f?auto=format&fit=crop&w=600&q=80',
+};
+const CAT_FALLBACK={
+  perfumes:'https://images.unsplash.com/photo-1541643600914-78b084683702?auto=format&fit=crop&w=600&q=80',
+  ropa:    'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=600&q=80',
+  accesorios:'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=600&q=80',
+  joyeria: 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=600&q=80',
+  calzado: 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=600&q=80',
+};
+const CAT_MAPS={perfumes:IMG_PERFUMES,ropa:IMG_ROPA,accesorios:IMG_ACC,joyeria:IMG_JOY,calzado:IMG_CAL};
+function gi(p){
+  const k=p.name.toLowerCase();
+  const map=CAT_MAPS[p.category]||{};
+  const entries=Object.entries(map).sort((a,b)=>b[0].length-a[0].length);
+  for(const[kk,v]of entries){if(k.includes(kk))return v;}
+  return CAT_FALLBACK[p.category]||CAT_FALLBACK.ropa;
+}
+
+// ═══ PRODUCTS ══════════════════════════════════════════════════════════════
+const CL={ropa:'Couture',perfumes:'Parfumerie',accesorios:'Accessoires',joyeria:'Joaillerie',calzado:'Souliers'};
+async function lp(){
+  const c=document.getElementById('pc');
+  c.innerHTML='<div class="cl">Chargement de la collection...</div>';
+  document.querySelectorAll('.fb').forEach(b=>b.classList.toggle('on',b.dataset.c===S.filter));
+  const si=document.getElementById('si');if(si)si.value=S.search;
+  try{
+    let url=`${GW}/api/products?limit=100`;
+    if(S.filter)url+=`&category=${S.filter}`;
+    if(S.search)url+=`&search=${encodeURIComponent(S.search)}`;
+    const r=await fetch(url,{headers:{'x-api-key':AK}});
+    const d=await r.json();
+    rp(d.products||[]);
+  }catch(e){
+    c.innerHTML=`<div class="cl" style="color:#e06060;">No se puede cargar la colección.<br><small style="display:block;margin-top:1rem;">Verifica que el sistema esté activo: docker compose up --build</small></div>`;
+  }
+}
+
+function rp(prods){
+  const c=document.getElementById('pc');
+  if(!prods.length){c.innerHTML='<div class="pg"><div class="cl">Aucune pièce trouvée</div></div>';return;}
+  const vd=T[LANG]?.view_detail||'Ver Detalle';
+  const ac_txt=T[LANG]?.add_cart||'+ Agregar al Carrito';
+  c.innerHTML=`<div class="pg">${prods.map(p=>{
+    const img=gi(p);const lbl=CL[p.category]||p.category;
+    const out=!p.available||p.stock===0;const low=p.stock>0&&p.stock<=15;
+    const pd=JSON.stringify(p).replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    return `<div class="pc" onclick='openModal(${pd})'>
+      <div class="piw">
+        <img src="${img}" alt="${p.name}" loading="lazy" onerror="this.src='${CAT_FALLBACK[p.category]||CAT_FALLBACK.ropa}'">
+        <div class="piw-hint"><span>${vd}</span></div>
+        ${low&&!out?'<div class="pbg">Dernières pièces</div>':''}
+        ${out?'<div class="pbg" style="background:#222;color:#555;">Épuisé</div>':''}
+      </div>
+      <div class="pi">
+        <div class="pi-br">${p.brand} — ${lbl}</div>
+        <div class="pi-nm">${p.name}</div>
+        <div class="pi-ds">${p.description||''}</div>
+        <div class="pf">
+          <span class="p-pr">$${Number(p.price).toLocaleString()}</span>
+          <span class="p-st${p.stock<=15?' low':''}">Stock: ${p.stock}</span>
+        </div>
+        <button class="ba" onclick='event.stopPropagation();ac(${pd})' ${out?'disabled':''}>
+          <span>${out?'Épuisé':ac_txt}</span>
+        </button>
+      </div>
+    </div>`}).join('')}</div>`;
+}
+
+function sf(cat){
+  S.filter=cat;S.search='';
+  document.getElementById('si').value='';
+  document.querySelectorAll('.fb').forEach(b=>b.classList.toggle('on',b.dataset.c===cat));
+  lp();
+}
+let sd;function sp(v){clearTimeout(sd);S.search=v;sd=setTimeout(lp,380);}
+
+// ═══ CART ══════════════════════════════════════════════════════════════════
+function ac(p){
+  const i=S.cart.findIndex(x=>x.product._id===p._id);
+  if(i>=0)S.cart[i].quantity++;else S.cart.push({product:p,quantity:1});
+  ucb();toast(`"${p.name}" ajouté au panier`);
+}
+function rm(id){S.cart=S.cart.filter(i=>i.product._id!==id);ucb();rc();}
+function ct(){return S.cart.reduce((s,i)=>s+i.product.price*i.quantity,0);}
+function rc(){
+  const el=document.getElementById('cc');
+  if(!S.cart.length){
+    el.innerHTML=`<div class="ce"><p data-t="cart_empty">Votre panier est vide</p><a class="btn-ol" onclick="go('catalog')" style="cursor:pointer" data-t="cat_btn">Découvrir la Collection</a></div>`;
+    setLang(LANG);return;
+  }
+  const rows=S.cart.map(i=>`
+    <div class="cir">
+      <div class="cii"><img src="${gi(i.product)}" alt="${i.product.name}" onerror="this.src='${CAT_FALLBACK[i.product.category]||CAT_FALLBACK.ropa}'"></div>
+      <div><div class="ci-br">${i.product.brand}</div><div class="ci-nm">${i.product.name} × ${i.quantity}</div></div>
+      <div class="ci-pr">$${(i.product.price*i.quantity).toLocaleString()}</div>
+      <button class="br2" onclick="rm('${i.product._id}')">✕</button>
+    </div>`).join('');
+  el.innerHTML=`<div class="cl2"><div>${rows}</div>
+    <div class="csb">
+      <div class="st" data-t="cart_summ">Résumé</div>
+      <div class="sr"><span data-t="cart_art">Artículos</span><span>${S.cart.reduce((s,i)=>s+i.quantity,0)}</span></div>
+      <div class="sr"><span data-t="cart_liv">Envío</span><span data-t="cart_off">Gratuito</span></div>
+      <div class="stt"><span>Total</span><span>$${ct().toLocaleString()}</span></div>
+      <div id="cmsg2"></div>
+      <button class="bco" id="bcob" onclick="co()" data-t="bco_btn">Confirmar Pedido</button>
+      <p style="font-size:.6rem;color:rgba(255,255,255,.22);text-align:center;margin-top:.9rem;letter-spacing:.1em;" data-t="cart_sec">Livraison sécurisée · Garantie authenticité</p>
+    </div></div>`;
+  setLang(LANG);
+}
+async function co(){
+  if(!S.user){go('login');return;}
+  const btn=document.getElementById('bcob');const msg=document.getElementById('cmsg2');
+  btn.disabled=true;
+  for(const item of S.cart){
+    try{
+      const r=await fetch(GW+'/api/orders',{method:'POST',
+        headers:{'Content-Type':'application/json','x-api-key':AK,'Authorization':`Bearer ${S.user.token}`},
+        body:JSON.stringify({userId:S.user.userId,productId:item.product._id,quantity:item.quantity})});
+      const d=await r.json();if(!r.ok)throw new Error(d.error||'Error');
+    }catch(e){
+      if(msg)msg.innerHTML=`<div class="me" style="margin-top:1rem;">${e.message}</div>`;
+      btn.disabled=false;return;
+    }
+  }
+  S.cart=[];ucb();toast('Commande confirmée');setTimeout(()=>go('orders'),1100);
+}
+
+// ═══ AUTH ══════════════════════════════════════════════════════════════════
+async function dl(){
+  const em=document.getElementById('lem').value.trim();
+  const pw=document.getElementById('lp').value;
+  const er=document.getElementById('le');const btn=document.getElementById('lb');
+  er.style.display='none';
+  if(!em||!pw){er.textContent='Rellena todos los campos.';er.style.display='block';return;}
+  btn.disabled=true;
+  try{
+    const r=await fetch(GW+'/api/auth/login',{method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':AK},
+      body:JSON.stringify({email:em,password:pw})});
+    const d=await r.json();if(!r.ok)throw new Error(d.error||'Error');
+    S.user={userId:d.userId,name:d.name,token:d.token};
+    localStorage.setItem('lu',JSON.stringify(S.user));
+    un();toast(`Bienvenue, ${d.name}`);go('catalog');
+  }catch(e){er.textContent=e.message;er.style.display='block';}
+  finally{btn.disabled=false;}
+}
+async function dr(){
+  const nm=document.getElementById('rn').value.trim();
+  const em=document.getElementById('rem').value.trim();
+  const pw=document.getElementById('rp').value;
+  const er=document.getElementById('re');const su=document.getElementById('rs');const btn=document.getElementById('rb');
+  er.style.display='none';su.style.display='none';
+  if(!nm||!em||!pw){er.textContent='Todos los campos son obligatorios.';er.style.display='block';return;}
+  btn.disabled=true;
+  try{
+    const r=await fetch(GW+'/api/auth/register',{method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':AK},
+      body:JSON.stringify({name:nm,email:em,password:pw})});
+    const d=await r.json();if(!r.ok)throw new Error(d.error||'Error');
+    su.textContent='Cuenta creada. Redirigiendo...';su.style.display='block';
+    setTimeout(()=>go('login'),1400);
+  }catch(e){er.textContent=e.message;er.style.display='block';}
+  finally{btn.disabled=false;}
+}
+function logout(){
+  S.user=null;localStorage.removeItem('lu');un();toast('À bientôt');go('home');
+}
+
+// ═══ ORDERS ════════════════════════════════════════════════════════════════
+async function lo(){
+  const el=document.getElementById('oc');
+  if(!S.user){
+    el.innerHTML=`<div style="text-align:center;padding:4rem;"><p style="font-family:var(--serif);font-size:1.2rem;color:rgba(255,255,255,.28);margin-bottom:2rem;" data-t="ord_login">Veuillez vous connecter</p><a class="btn-ol" onclick="go('login')" style="cursor:pointer" data-t="ord_acc">Se Connecter</a></div>`;
+    setLang(LANG);return;
+  }
+  el.innerHTML='<div class="cl">Chargement...</div>';
+  try{
+    const r=await fetch(`${GW}/api/orders?userId=${S.user.userId}`,
+      {headers:{'x-api-key':AK,'Authorization':`Bearer ${S.user.token}`}});
+    const orders=await r.json();
+    if(!orders.length){
+      el.innerHTML=`<div style="text-align:center;padding:4rem;"><p style="font-family:var(--serif);font-size:1.2rem;color:rgba(255,255,255,.28);margin-bottom:2rem;" data-t="ord_empty">Aucune commande</p><a class="btn-ol" onclick="go('catalog')" style="cursor:pointer" data-t="cat_btn">Commencer vos achats</a></div>`;
+      setLang(LANG);return;
+    }
+    el.innerHTML=orders.map(o=>{
+      const dt=new Date(o.createdAt).toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'});
+      return `<div class="oc"><div class="oh"><span class="oid">Commande #${o._id.slice(-8).toUpperCase()}</span><span class="sb ${o.status}">${o.status}</span></div>
+        <div class="ob"><div><div class="op">${o.product?.name||'Article'}</div><div class="om">${o.product?.brand||''} · Qté: ${o.quantity} · ${dt}</div></div>
+        <div class="ot">$${Number(o.total).toLocaleString()}</div></div></div>`;
+    }).join('');
+  }catch(e){el.innerHTML='<div class="cl" style="color:#e06060;">Error de carga</div>';}
+}
+
+// ═══ LEGAL TABS ════════════════════════════════════════════════════════════
+function stt(tab){
+  document.querySelectorAll('.ls').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.lt').forEach(t=>t.classList.remove('on'));
+  const s=document.getElementById('ll-'+tab);if(s)s.classList.add('on');
+  const idx={mentions:0,privacy:1,conditions:2};
+  const tabs=document.querySelectorAll('.lt');
+  if(tabs[idx[tab]])tabs[idx[tab]].classList.add('on');
+}
+
+// ═══ CONTACT ════════════════════════════════════════════════════════════════
+function sc(){
+  const n=document.getElementById('cn').value.trim();
+  const e=document.getElementById('ce').value.trim();
+  const m=document.getElementById('cm').value.trim();
+  const el=document.getElementById('cmsg');
+  if(!n||!e||!m){el.innerHTML='<div class="me" style="margin-bottom:1rem;">Rellena todos los campos.</div>';return;}
+  el.innerHTML='<div class="ms2" style="margin-bottom:1rem;">Mensaje enviado. Te contactaremos en 24h.</div>';
+  document.getElementById('cn').value='';document.getElementById('ce').value='';document.getElementById('cm').value='';
+}
+
+// ═══ HERO ANIMATION ════════════════════════════════════════════════════════
+function initHero(){
+  const c=document.getElementById('ptcls');
+  for(let i=0;i<35;i++){
+    const p=document.createElement('div');p.className='ptcl';
+    p.style.cssText=`left:${Math.random()*100}%;width:${Math.random()*2+1}px;height:${Math.random()*2+1}px;animation-duration:${Math.random()*14+8}s;animation-delay:${Math.random()*10}s;`;
+    c.appendChild(p);
+  }
+  const lc=document.getElementById('hvlines');
+  for(let i=0;i<5;i++){
+    const l=document.createElement('div');l.className='hvl';
+    l.style.cssText=`left:${14+i*17}%;animation-delay:${i*.9}s;animation-duration:${3+i*.6}s;`;
+    lc.appendChild(l);
+  }
+}
+
+// ═══ INIT ══════════════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded',()=>{un();initHero();setLang('es');});
+</script>
+</body>
+</html>

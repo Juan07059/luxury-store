@@ -1,0 +1,132 @@
+services:
+
+  gateway:
+    build: ./gateway
+    ports:
+      - "3000:3000"
+    environment:
+      - AUTH_URL=http://auth-service:4001
+      - CATALOG_URL=http://catalog-service:4002
+      - ORDER_URL=http://order-service:4003
+      - JWT_SECRET=luxurystore_secret_key_2024
+      - API_KEY=luxury-api-key-2024
+    depends_on:
+      auth-service:
+        condition: service_started
+      catalog-service:
+        condition: service_started
+      order-service:
+        condition: service_started
+    networks:
+      - luxury-network
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend-angular
+    ports:
+      - "4200:80"
+    depends_on:
+      - gateway
+    networks:
+      - luxury-network
+    restart: unless-stopped
+
+  auth-service:
+    build: ./auth-service
+    expose:
+      - "4001"
+    environment:
+      - MONGO_URL=mongodb://auth-db:27017/authdb
+      - JWT_SECRET=luxurystore_secret_key_2024
+    depends_on:
+      auth-db:
+        condition: service_healthy
+    networks:
+      - luxury-network
+    restart: unless-stopped
+
+  auth-db:
+    image: mongo:6
+    expose:
+      - "27017"
+    volumes:
+      - auth-data:/data/db
+    networks:
+      - luxury-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  catalog-service:
+    build: ./catalog-service
+    expose:
+      - "4002"
+    environment:
+      - MONGO_URL=mongodb://catalog-db:27017/catalogdb
+    depends_on:
+      catalog-db:
+        condition: service_healthy
+    networks:
+      - luxury-network
+    restart: unless-stopped
+
+  catalog-db:
+    image: mongo:6
+    expose:
+      - "27017"
+    volumes:
+      - catalog-data:/data/db
+    networks:
+      - luxury-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  order-service:
+    build: ./order-service
+    expose:
+      - "4003"
+    environment:
+      - MONGO_URL=mongodb://order-db:27017/orderdb
+      - CATALOG_URL=http://catalog-service:4002
+    depends_on:
+      order-db:
+        condition: service_healthy
+      catalog-service:
+        condition: service_started
+    networks:
+      - luxury-network
+    restart: unless-stopped
+
+  order-db:
+    image: mongo:6
+    expose:
+      - "27017"
+    volumes:
+      - order-data:/data/db
+    networks:
+      - luxury-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+networks:
+  luxury-network:
+    driver: bridge
+
+volumes:
+  auth-data:
+  catalog-data:
+  order-data:
