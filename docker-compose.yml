@@ -1,15 +1,44 @@
+version: '3.9'
+
 services:
 
+  mongo:
+    image: mongo:6
+    container_name: luxury-mongo
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: luxurystore
+    volumes:
+      - mongo-data:/data/db
+      - ./scripts/mongo-init.js:/docker-entrypoint-initdb.d/init.js:ro
+    networks:
+      - luxury-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
   gateway:
-    build: ./gateway
+    build:
+      context: ./gateway
+      dockerfile: Dockerfile
+    container_name: luxury-gateway
     ports:
       - "3000:3000"
     environment:
+      - NODE_ENV=${NODE_ENV:-development}
       - AUTH_URL=http://auth-service:4001
       - CATALOG_URL=http://catalog-service:4002
       - ORDER_URL=http://order-service:4003
-      - JWT_SECRET=luxurystore_secret_key_2024
-      - API_KEY=luxury-api-key-2024
+      - SUB_URL=http://subscription-service:4004
+      - ADMIN_URL=http://admin-service:4005
+      - JWT_SECRET=${JWT_SECRET:-luxurystore_secret_key_CHANGE_ME}
+      - API_KEY=${API_KEY:-luxury-api-key-2024}
+      - CORS_ORIGIN=${CORS_ORIGIN:-*}
     depends_on:
       auth-service:
         condition: service_started
@@ -21,8 +50,118 @@ services:
       - luxury-network
     restart: unless-stopped
 
+  auth-service:
+    build:
+      context: ./auth-service
+      dockerfile: Dockerfile
+    container_name: luxury-auth
+    expose:
+      - "4001"
+    environment:
+      - NODE_ENV=${NODE_ENV:-development}
+      - MONGO_URL=mongodb://mongo:27017/luxurystore
+      - JWT_SECRET=${JWT_SECRET:-luxurystore_secret_key_CHANGE_ME}
+      - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET:-refresh_secret_CHANGE_ME}
+      - CORS_ORIGIN=${CORS_ORIGIN:-*}
+      - PORT=4001
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - luxury-network
+    restart: unless-stopped
+
+  catalog-service:
+    build:
+      context: ./catalog-service
+      dockerfile: Dockerfile
+    container_name: luxury-catalog
+    expose:
+      - "4002"
+    environment:
+      - NODE_ENV=${NODE_ENV:-development}
+      - MONGO_URL=mongodb://mongo:27017/luxurystore
+      - JWT_SECRET=${JWT_SECRET:-luxurystore_secret_key_CHANGE_ME}
+      - CORS_ORIGIN=${CORS_ORIGIN:-*}
+      - PORT=4002
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - luxury-network
+    restart: unless-stopped
+
+  order-service:
+    build:
+      context: ./order-service
+      dockerfile: Dockerfile
+    container_name: luxury-orders
+    expose:
+      - "4003"
+    environment:
+      - NODE_ENV=${NODE_ENV:-development}
+      - MONGO_URL=mongodb://mongo:27017/luxurystore
+      - CATALOG_URL=http://catalog-service:4002
+      - JWT_SECRET=${JWT_SECRET:-luxurystore_secret_key_CHANGE_ME}
+      - CORS_ORIGIN=${CORS_ORIGIN:-*}
+      - PORT=4003
+    depends_on:
+      mongo:
+        condition: service_healthy
+      catalog-service:
+        condition: service_started
+    networks:
+      - luxury-network
+    restart: unless-stopped
+
+  subscription-service:
+    build:
+      context: ./subscription-service
+      dockerfile: Dockerfile
+    container_name: luxury-subscriptions
+    expose:
+      - "4004"
+    environment:
+      - NODE_ENV=${NODE_ENV:-development}
+      - MONGO_URL=mongodb://mongo:27017/luxurystore
+      - JWT_SECRET=${JWT_SECRET:-luxurystore_secret_key_CHANGE_ME}
+      - STRIPE_SECRET=${STRIPE_SECRET:-}
+      - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET:-}
+      - STRIPE_PRICE_PRO=${STRIPE_PRICE_PRO:-}
+      - STRIPE_PRICE_ENTERPRISE=${STRIPE_PRICE_ENTERPRISE:-}
+      - PORT=4004
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - luxury-network
+    restart: unless-stopped
+
+  # Puerto 4005 expuesto al host — requerido por seed.js para crear el superadmin
+  admin-service:
+    build:
+      context: ./admin-service
+      dockerfile: Dockerfile
+    container_name: luxury-admin
+    ports:
+      - "4005:4005"
+    environment:
+      - NODE_ENV=${NODE_ENV:-development}
+      - MONGO_URL=mongodb://mongo:27017/luxurystore
+      - JWT_SECRET=${JWT_SECRET:-luxurystore_secret_key_CHANGE_ME}
+      - PORT=4005
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - luxury-network
+    restart: unless-stopped
+
   frontend:
-    build: ./frontend-angular
+    build:
+      context: ./frontend-angular
+      dockerfile: Dockerfile
+    container_name: luxury-frontend
     ports:
       - "4200:80"
     depends_on:
@@ -31,102 +170,53 @@ services:
       - luxury-network
     restart: unless-stopped
 
-  auth-service:
-    build: ./auth-service
-    expose:
-      - "4001"
-    environment:
-      - MONGO_URL=mongodb://auth-db:27017/authdb
-      - JWT_SECRET=luxurystore_secret_key_2024
-    depends_on:
-      auth-db:
-        condition: service_healthy
-    networks:
-      - luxury-network
-    restart: unless-stopped
-
-  auth-db:
-    image: mongo:6
-    expose:
-      - "27017"
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: luxury-prometheus
+    ports:
+      - "9090:9090"
     volumes:
-      - auth-data:/data/db
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=30d'
+      - '--web.enable-lifecycle'
     networks:
       - luxury-network
     restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 15s
 
-  catalog-service:
-    build: ./catalog-service
-    expose:
-      - "4002"
+  grafana:
+    image: grafana/grafana:latest
+    container_name: luxury-grafana
+    ports:
+      - "3001:3000"
     environment:
-      - MONGO_URL=mongodb://catalog-db:27017/catalogdb
-    depends_on:
-      catalog-db:
-        condition: service_healthy
-    networks:
-      - luxury-network
-    restart: unless-stopped
-
-  catalog-db:
-    image: mongo:6
-    expose:
-      - "27017"
+      - GF_SECURITY_ADMIN_USER=${GRAFANA_USER:-admin}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-luxuryAdmin2026}
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_INSTALL_PLUGINS=grafana-clock-panel
     volumes:
-      - catalog-data:/data/db
-    networks:
-      - luxury-network
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 15s
-
-  order-service:
-    build: ./order-service
-    expose:
-      - "4003"
-    environment:
-      - MONGO_URL=mongodb://order-db:27017/orderdb
-      - CATALOG_URL=http://catalog-service:4002
+      - grafana-data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
     depends_on:
-      order-db:
-        condition: service_healthy
-      catalog-service:
-        condition: service_started
+      - prometheus
     networks:
       - luxury-network
     restart: unless-stopped
-
-  order-db:
-    image: mongo:6
-    expose:
-      - "27017"
-    volumes:
-      - order-data:/data/db
-    networks:
-      - luxury-network
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 15s
 
 networks:
   luxury-network:
     driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
 
 volumes:
-  auth-data:
-  catalog-data:
-  order-data:
+  mongo-data:
+    driver: local
+  prometheus-data:
+    driver: local
+  grafana-data:
+    driver: local
